@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Финансовый кабинет</title>
+<style>
+:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--color-fg:#1f2328;--color-fg-muted:#6b7280;--color-panel:#fff;--color-bg:#fff;--color-bg-subtle:#f3f4f6;--color-border-line:#e5e7eb;--color-border:rgba(0,0,0,.12);--color-bad:#dc2626;
+--cds-gap-xl:28px;--cds-gap-lg:20px;--cds-gap-md:14px;--cds-gap-sm:8px;--cds-radius:12px;--cds-pad-lg:20px;
+--cds-font-size-heading:18px;--cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-weight-medium:600}
+body{margin:0;background:#f7f7f5;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
+.dash-skeleton{color:transparent;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);border-radius:6px;background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.kb-bar-top{display:flex;gap:12px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--color-fg-muted);margin-bottom:12px;flex-wrap:wrap}
+.kb-bar-top button,#kb-login{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:#fff;cursor:pointer}
+#kb-gate{max-width:420px;margin:15vh auto;text-align:center;background:#fff;border:1px solid var(--color-border-line);border-radius:16px;padding:32px}
+#kb-gate h1{font-family:var(--font-anthropic-serif);font-weight:400;margin:0 0 8px}
+#kb-gate p{color:var(--color-fg-muted)}
+#kb-login{font-size:16px;padding:10px 18px;background:#1f2328;color:#fff;border:0}
+#kb-gate-msg{color:var(--color-bad);min-height:1.2em}
+</style>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="window.kbStart && window.kbStart()"></script>
+</head>
+<body>
+<section id="kb-gate">
+  <h1>Финансовый кабинет</h1>
+  <p>Войдите рабочим Google-аккаунтом, у которого есть доступ к таблицам.</p>
+  <button id="kb-login" type="button">Войти через Google</button>
+  <p id="kb-gate-msg"></p>
+</section>
+<div class="wrap" id="kb-app" hidden>
+<div class="kb-bar-top"><span id="kb-status"></span><span id="kb-user"></span><button id="kb-refresh" type="button">Обновить</button><button id="kb-logout" type="button">Выйти</button></div>
+<style>
+.kb{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.kb-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 var(--cds-gap-sm)}
+.kb-head p{margin:0;color:var(--color-fg-muted);font-size:17px;max-width:70ch}
+.kb-head p b{color:var(--color-fg);font-weight:500;font-variant-numeric:tabular-nums}
+.kb-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--cds-gap-xl);align-items:start}
+@media(max-width:860px){.kb-main{grid-template-columns:minmax(0,1fr)}}
+.kb-col{display:grid;gap:var(--cds-gap-lg)}
+.kb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-md)}
+.kb-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.kb-card h2 small{display:block;font-weight:400;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.kb-hero{display:grid;gap:4px}
+.kb-hero .n{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1em}
+.kb-hero .l{color:var(--color-fg-muted)}
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.kb-m{display:grid;gap:4px;padding-top:var(--cds-gap-sm);border-top:1px solid var(--color-border-line)}
+.kb-m .n{font-family:var(--font-anthropic-serif);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1.1em}
+.kb-m .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.kb-m.plan .n{color:var(--color-fg-muted)}
+.kb-pay .n{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.kb-note b{font-weight:500;color:var(--color-fg);font-variant-numeric:tabular-nums}
+.kb-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.kb-warn{color:var(--color-bad)}
+.kb-tw{overflow-x:auto}
+.kb table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.kb th{text-align:left;font-weight:400;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px 6px 0;border-bottom:1px solid var(--color-border-line)}
+.kb td{padding:7px 8px 7px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.kb td.r,.kb th.r{text-align:right;white-space:nowrap;padding-right:0}
+.kb tr.cat td{background:var(--color-bg-subtle,rgba(59,130,246,.08));font-weight:var(--cds-font-weight-medium);border-top:1px solid var(--color-border,rgba(0,0,0,.12));padding-top:8px}.kb tr.sub td{color:var(--color-fg-muted);font-size:12px}.kb tr.sub td:first-child{padding-left:22px}.kb-stack{margin:8px 0 4px}.kb-stack-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;background:var(--color-bg-subtle,#f1f5f9)}.kb-stack-bar span{display:block;min-width:3px}.kb-stack-leg{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:13px}.kb-stack-leg li,.kb-stack-det li{display:grid;grid-template-columns:12px 1fr auto 40px;gap:8px;align-items:center}.kb-stack-leg i{width:12px;height:12px;border-radius:3px}.kb-stack-leg small,.kb-stack-det small{color:var(--color-fg-muted)}.kb-stack-leg .m,.kb-stack-det .m{font-variant-numeric:tabular-nums;text-align:right}.kb-stack-leg .p{color:var(--color-fg-muted);text-align:right}.kb-stack-det{margin-top:8px;font-size:12px}.kb-stack-det summary{cursor:pointer;color:var(--color-fg-muted)}.kb-stack-det ul{list-style:none;padding:0;margin:6px 0 0 20px;display:grid;gap:4px}.kb-stack-det li{grid-template-columns:1fr auto}.kb-hb-g{font-size:12px;font-weight:var(--cds-font-weight-medium);color:#0f766e;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}.kb-hb{margin:6px 0}.kb-hb-t{display:grid;grid-template-columns:1fr auto 40px;gap:8px;font-size:13px;align-items:baseline}.kb-hb-t small{color:var(--color-fg-muted)}.kb-hb-t b{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}.kb-hb-t .p{color:var(--color-fg-muted);text-align:right;font-size:12px}.kb-hb-track{height:6px;border-radius:3px;background:rgba(13,148,136,.1);margin-top:3px}.kb-hb-fill{height:100%;border-radius:3px;background:#0d9488}.kb-dtkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cds-gap-lg);align-items:stretch}.kb-dtkt>.kb-card{height:100%;box-sizing:border-box}@media(max-width:700px){.kb-dtkt{grid-template-columns:minmax(0,1fr)}}.kb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.kb-tile{position:relative;border-radius:10px;padding:10px 10px 8px;background:color-mix(in srgb,var(--c) 12%,transparent);border-left:4px solid var(--c);display:flex;flex-direction:column;gap:2px}.kb-tile b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--c)}.kb-tile .l{font-size:12px;line-height:1.25}.kb-tile small{font-size:11px;color:var(--color-fg-muted)}.kb-tile .p{position:absolute;top:8px;right:10px;font-size:11px;color:var(--color-fg-muted)}.kb-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);align-items:stretch;margin-top:var(--cds-gap-xl)}.kb-dtrow{margin-top:var(--cds-gap-xl);align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:860px){.kb-dtrow{grid-template-columns:minmax(0,1fr)}}.kb-dtrow>.kb-card{height:100%;box-sizing:border-box}@media(min-width:861px){.kb-top{align-items:stretch}.kb-top>#reminders{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}.kb-top>#reminders>#pay-next{margin-block:auto}}.kb-full{margin-top:var(--cds-gap-xl)}.kb-tl{position:relative;display:grid;gap:10px;margin-top:6px}.kb-tl::before{content:'';position:absolute;left:25px;top:8px;bottom:30px;width:2px;background:linear-gradient(#ef4444,#f59e0b,#cbd5e1);opacity:.5}.kb-tl-row{position:relative;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}.kb-tl-chip{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--color-bg,#fff);border:2px solid #fecaca;box-sizing:border-box;line-height:1}.kb-tl-chip b{font-size:18px}.kb-tl-chip span{font-size:10px;color:var(--color-fg-muted);margin-top:3px}.kb-tl-row.today .kb-tl-chip{background:#ef4444;border-color:#ef4444;color:#fff}.kb-tl-row.today .kb-tl-chip span{color:#fee2e2}.kb-tl-row.peak .kb-tl-chip{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}.kb-tl-top{display:flex;align-items:center;gap:8px}.kb-tl-ar{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.12);color:#dc2626;font-size:12px}.kb-tl-top strong{font-size:16px;font-variant-numeric:tabular-nums}.kb-tl-when{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--color-bg-subtle,#f1f5f9);color:var(--color-fg-muted)}.kb-tl-row.today .kb-tl-when{background:#fee2e2;color:#b91c1c}.kb-tl-bar{height:6px;border-radius:3px;background:rgba(239,68,68,.08);margin:5px 0 3px}.kb-tl-bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#f59e0b,#ef4444)}.kb-tl-meta{font-size:11px;color:var(--color-fg-muted)}.kb-tl-foot{font-size:12px;color:var(--color-fg-muted);text-align:right;border-top:1px dashed var(--color-border,rgba(0,0,0,.15));padding-top:6px}.kb-gap{margin-top:var(--cds-gap-lg)}.kb-sub{font-size:14px;margin:var(--cds-gap-md) 0 4px;font-weight:var(--cds-font-weight-medium)}.kb td.b{font-weight:var(--cds-font-weight-medium)}.kb-small{font-size:13px}.kb-small td{padding-block:5px}.kb tr.tot td{font-weight:var(--cds-font-weight-medium);border-bottom:0}
+.kb table.kb-dense{font-size:12px;line-height:1.3}.kb .kb-dense td{padding:3px 6px 3px 0}.kb .kb-dense th{padding:3px 6px 3px 0}.kb .kb-dense td.s{font-size:11px}
+.kb td.s{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.kb-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
+.kb-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-lg)}
+.kb-links h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.kb-links ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.kb-links a{display:block;padding:8px 10px;border-radius:var(--cds-radius);color:var(--color-fg);text-decoration:none;border:1px solid transparent}
+.kb-links a:hover,.kb-links a:focus-visible{background:var(--color-panel);border-color:var(--color-border-line)}
+.kb-donut{display:flex;gap:var(--cds-gap-lg);align-items:center;flex-wrap:wrap}
+.kb-donut svg{width:150px;height:150px;flex:none}
+.kb-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px;font-variant-numeric:tabular-nums;flex:1;min-width:220px}
+.kb-donut li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center}
+.kb-donut li i{width:12px;height:12px;border-radius:3px}
+.kb-donut li span.p{color:var(--color-fg-muted);min-width:3.5em;text-align:right}
+.kb-donut h3{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.kb-bar{height:4px;border-radius:2px;background:#3b82f6;opacity:.75;margin:3px 0 0 auto}
+#top-suppliers .kb-bar{background:#ef4444}
+.kb-cover{margin:0;padding:8px 10px;border-radius:var(--cds-radius);font-size:14px}
+.kb-cover.ok{background:rgba(16,185,129,.12);color:var(--color-fg)}
+.kb-cover.bad{background:rgba(239,68,68,.14);color:var(--color-fg)}
+.kb-cover:empty{display:none}
+.kb-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="kb">
+  <header class="kb-head" id="top">
+    <h1>Финансовый кабинет</h1>
+    <p>Денег на сегодня <b data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt" class="dash-skeleton">—</b>, нам должны <b data-draw="v" data-source="recv" data-field="total" data-row="0" class="dash-skeleton">—</b>, мы должны поставщикам <b data-draw="v" data-source="totals" data-field="weOwe" data-row="0" class="dash-skeleton">—</b>.</p>
+  </header>
+
+  <div class="kb-main kb-top">
+    <div class="kb-col">
+      <section class="kb-card" id="money" data-embeddable data-fetchpriority="high">
+        <h2>Деньги<small>Последний день в «Инфо по остаткам денег»</small></h2>
+        <div class="kb-grid">
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Деньги</span></div>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
+        </div>
+        <p class="kb-cover" data-draw="cover" data-source="week"></p>
+      </section>
+
+      <section class="kb-card" id="uo" data-embeddable>
+        <h2>Управленка, холдинг<small>«Управленка_2026_v8», январь — <span data-draw="t" data-source="uo" data-field="label" data-where="key=period"></span>, внутригрупповые обороты исключены</small></h2>
+        <div class="kb-grid">
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">Чистая прибыль, без КПН</span></div>
+          <div class="kb-m plan"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=rev">—</span><span class="l">Доход</span></div>
+          <div class="kb-m plan"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=gross">—</span><span class="l">Валовая прибыль</span></div>
+        </div>
+        <div class="kb-donut" data-draw="rdonut" data-source="uo"></div>
+        <p class="kb-note">Из чего валовая прибыль: медтехника <b data-draw="v" data-source="uo" data-field="value" data-where="key=g_mt"></b> · сервисники MedServicePro и QazMedTech <b data-draw="v" data-source="uo" data-field="value" data-where="key=g_srv"></b> · аренда Amanat <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_rent"></b> · депозиты <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_fin"></b> · прочие доходы <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_oth"></b> · услуги Legal Space и Account Line <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_svc"></b>.</p>
+        <div class="kb-donut" data-draw="xdonut" data-source="uo"></div>
+      </section>
+
+
+
+    </div>
+
+    <aside class="kb-col" id="reminders">
+      <section class="kb-card kb-pay" id="pay-today" data-embeddable data-fetchpriority="high">
+        <h2>Оплаты на сегодня<small>Мастер-реестр, <span data-draw="today"></span></small></h2>
+        <span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span>
+        <p class="kb-note"><span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span> платежей в реестре на сегодня. Не оплачено: <span data-draw="v" data-source="payToday" data-field="unpaid" data-row="0"></span></p>
+        <p class="kb-note kb-warn" data-draw="overdue" hidden></p>
+        <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>.</p>
+      </section>
+
+      <section class="kb-card" id="pay-next" data-embeddable>
+        <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
+        <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="kb-main kb-dtrow">
+      <section class="kb-card" id="receivables" data-embeddable>
+        <h2>Дебиторка<small>Сколько должны нам</small></h2>
+        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">Дебиторка по покупателям: покупатели 2025, заказчики проектов 2026, сервисники</span></div>
+        <div class="kb-stack" data-draw="recvBar" data-source="recvParts"></div>
+        <p class="kb-note">Ещё не реализованные проекты 2026 придут по плану: <span data-draw="v" data-source="cash" data-field="value" data-where="key=unreal"></span>. 2025 год — из «Инфо по остаткам денег», проекты 2026 — из РТО клиентского отдела, сервисники — Дт 1210 из 1С.</p>
+        <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="suppliersAdv" data-row="0">—</span><span class="l">Дебиторка по поставщикам: авансы выданные, Дт 1710 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
+        <div class="kb-stack" data-draw="supAdvBar" data-source="supAdv"></div>
+      </section>
+      <section class="kb-card" id="payables" data-embeddable>
+        <h2>Кредиторка<small>Сколько должны мы</small></h2>
+        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="buyersAdv" data-row="0">—</span><span class="l">Кредиторка по покупателям: авансы получены, Кт 3510 · <span data-draw="t" data-source="totals" data-field="buyAsOf" data-row="0"></span></span></div>
+        <div class="kb-stack" data-draw="buyBar" data-source="buyAdv"></div>
+        <p class="kb-note">Мунайлинская РБ (Pharmix) не считается: её оплата ~100 млн в 1С записана как аванс, а по сути гасит долг. МРТ 2025 в дебиторке уже учтена за минусом этой оплаты.</p>
+        <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="weOwe" data-row="0">—</span><span class="l">Кредиторка по поставщикам, Кт 3310 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
+        <div class="kb-stack" data-draw="supBar" data-source="supOwe"></div>
+      </section>
+  </div>
+
+  <div class="kb-bottom">
+      <section class="kb-card" id="loans" data-embeddable>
+        <h2>Прочая дебиторка по ГК, для сведения<small>Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
+        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
+        <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
+        <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
+      </section>
+      <section class="kb-card" id="obligations" data-embeddable>
+        <h2>Займы и обязательства<small>Кредитная линия банка, по «Инфо по остаткам денег»</small></h2>
+        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
+        <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
+        <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
+      </section>
+  </div>
+
+  <div class="kb-full">
+      <section class="kb-card" id="tables">
+      <h2>Рабочие таблицы<small>Открываются в Google Таблицах</small></h2>
+      <div class="kb-links">
+        <div><h3>Деньги и планы</h3><ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit" target="_blank" rel="noopener">Инфо по остаткам денег 2026</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU/edit" target="_blank" rel="noopener">ОДДС 2026</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1mOtqmfEXVo2SaMW-EXt1StpsvNRcLu4yzXEMD1jPNXE/edit" target="_blank" rel="noopener">Управленка 2026 v8</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4/edit" target="_blank" rel="noopener">Мастер-реестр</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1-3I9_uf5LTYYoDhyYubfwJarcko44iSbGBI67wBjK5s/edit" target="_blank" rel="noopener">График строительства и финансирования</a></li>
+        </ul></div>
+        <div><h3>Расчёты с контрагентами</h3><ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8/edit" target="_blank" rel="noopener">КТ/ДТ поставщики</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo/edit" target="_blank" rel="noopener">КТ/ДТ покупатели</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM/edit" target="_blank" rel="noopener">РТО клиентского отдела 2026</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1HwTMm1wd0lDKlFyOAteABrnqhxZsV-akmIHBXRxoPl4/edit" target="_blank" rel="noopener">Инфо по закупу</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4/edit" target="_blank" rel="noopener">Налоговый режим контрагентов</a></li>
+        </ul></div>
+        <div><h3>Договоры</h3><ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/197JednowawWD9MvfwgsHztTVYudB6rkbniRzBLQ8jhc/edit" target="_blank" rel="noopener">Договоры 1210 (внутри компаний)</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1XQj8LEV9rtV0sDLjnKgxzLYCVcpllQJWZqF4_5ko23o/edit" target="_blank" rel="noopener">Договоры 3310</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1RFV0zf-2aLm8DXFWo5722PYqWRwazyClUNnKiG7MU50/edit" target="_blank" rel="noopener">Договоры факторинга</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/14CELQplS0lhUPqs_HvG7ygkeEnfkJrOLmx470KWdF-g/edit" target="_blank" rel="noopener">Займы сотрудников</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/19DFKK0OqsYlC6gneaNt-1HonXm9G3O3GtuRGNH3lNUk/edit" target="_blank" rel="noopener">Инфо аренда</a></li>
+        </ul></div>
+        <div><h3>Налоги и бухгалтерия</h3><ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/19Qzbo8kqicuERvyXYP3je-lGCYo3r2KNIhGwVagn6Nk/edit" target="_blank" rel="noopener">КПН 2026</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs/edit" target="_blank" rel="noopener">ГК 2026 (кто кому должен)</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1IgXDLv5BeMLGiLRgOJh6YlPXvo1G8tKBAlvcY7YhCl8/edit" target="_blank" rel="noopener">Отдел бухгалтерии</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1yIoh_fpufLGKDZ18UaemsCbwvX869j61wG2i1UZhKN8/edit" target="_blank" rel="noopener">Отчёты по уведомлениям</a></li>
+        </ul></div>
+        <div><h3>Компании и люди</h3><ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8/edit" target="_blank" rel="noopener">Данные всех ТОО</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1Q0Bi2lIIf3n43mdZSMnH5yE8sjLPi9Feaw_XfvhZxP4/edit" target="_blank" rel="noopener">ОС (сотрудники)</a></li>
+          <li><a href="https://docs.google.com/spreadsheets/d/1ymRMaBWSOTuaI22VoPdy6QdlU8OoJ8E4M8P6nPtm5qo/edit" target="_blank" rel="noopener">Приказы и статус командировок</a></li>
+        </ul></div>
+      </div>
+      </section>
+  </div>
+
+</div>
+
+</div>
+<script src="runtime.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
