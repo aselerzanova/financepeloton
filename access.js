@@ -7,7 +7,10 @@
     {group: 'Бухгалтерия', items: [['acc-pay', 'Платежи отдела'], ['acc-kpn', 'КПН 2026'], ['acc-esf', 'ЭСФ'], ['acc-docs', 'Нехватка документов'], ['acc-notes', 'Уведомления'], ['acc-tasks', 'Список дел'], ['acc-errors', 'Замечания']]},
     {group: 'АХО', items: [['aho-rent', 'Аренда'], ['aho-pay', 'Платежи АХО'], ['aho-assets', 'Основные средства'], ['aho-car', 'Служебное авто']]}
   ];
-  const DEPTS = {fin: 'Финансовый блок', acc: 'Бухгалтерия', hr: 'Кадры и HR', aho: 'АХО'};
+  // Отделы — по колонке «Отделы» мастер-реестра.
+  const DEPTS = {ceo: 'CEO', fin: 'Финансовый блок', acc: 'Бухгалтерия', hr: 'Кадры и HR', aho: 'АХО', buy: 'Отдел закупа', log: 'Отдел логистики', sale: 'Отдел продаж',
+    client: 'Отдел клиентских отношений', tender: 'Тендерный отдел', project: 'Проектный отдел', reg: 'Отдел регистрации', market: 'Отдел маркетинга', law: 'Юридический отдел',
+    ktp: 'Отдел КТП', service: 'Сервисная группа', eng: 'Инженерный отдел'};
   // Должен совпадать с NEED в server/Code.gs.
   const NEED = {cash: ['money', 'debt'], loans: ['money'], gk: ['money'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
     hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
@@ -34,6 +37,7 @@
     document.querySelectorAll('.kb-go').forEach((a) => mark(a, a.getAttribute('href').slice(1)));
     document.querySelectorAll('[data-need]').forEach((e) => mark(e, e.dataset.need));
     $('kb-access').classList.toggle('no-access', !can('access'));
+    $('kb-empty').hidden = !now || now.length > 0;
     window.dispatchEvent(new Event('hashchange'));
     if (window.kbPulse) window.kbPulse();
   };
@@ -67,15 +71,21 @@
     try { base = await window.kbServer('list', {}); draw(); if (base.sheets === false) say('В проекте Apps Script не добавлен сервис Google Sheets API. Без него сотрудники войдут, но цифр не увидят.', true); } catch (e) { say('Список доступов не загрузился: ' + e.message, true); }
   };
 
-  const guessDept = (job) => /бухгалт/i.test(job) ? 'acc' : /\bhr\b|hr-|кадр/i.test(job) ? 'hr' : /финанс|экономист|кредитн/i.test(job) ? 'fin' : /офис-менедж|водитель|уборщ|системн|флорист|ахо|завхоз/i.test(job) ? 'aho' : '';
+  const JOBS = [['acc', /бухгалт/i], ['hr', /\bhr\b|hr-|кадр/i], ['fin', /финанс|экономист|кредитн/i], ['aho', /офис-менедж|водитель|уборщ|системн|флорист|ахо|завхоз/i], ['tender', /тендер|государственн.* закуп/i],
+    ['buy', /закуп|снабжен/i], ['log', /логист|склад|кладов/i], ['client', /работе с клиент/i], ['ktp', /технико-клинич/i], ['service', /сервисн/i], ['market', /маркетинг/i], ['reg', /регистрац/i],
+    ['law', /юри(ст|ск)/i], ['project', /проектн/i], ['sale', /продаж|коммерч/i], ['eng', /инженер/i]];
+  const guessDept = (job) => (JOBS.find(([, re]) => re.test(job)) || [''])[0];
   const people = () => { const g = window.dash && window.dash.data('hrBook'); return g && g.status === 'ok' && g.data[0] ? g.data[0].people.filter((p) => !/^уволен/i.test(p.status)) : []; };
 
   const form = $('kb-acc-form');
-  for (const [k, t] of Object.entries(DEPTS)) form.dept.appendChild(new Option(t, k));
+  form.dept.append(new Option('Выберите отдел', ''), ...Object.entries(DEPTS).map(([k, t]) => new Option(t, k)));
+  const hint = () => { const k = form.dept.value; $('kb-acc-hint').hidden = !base || !k || rightsBy(k).length > 0; };
+  form.dept.addEventListener('change', hint);
   form.name.addEventListener('focus', () => { $('kb-people').replaceChildren(...people().map((p) => new Option(p.job, p.name))); });
   form.name.addEventListener('input', () => {
     const p = people().find((x) => x.name === form.name.value.trim()), d = p && guessDept(p.job);
-    if (d) form.dept.value = d;
+    if (p) form.dept.value = d; // должность не подсказала отдел — выбирает владелец
+    hint();
   });
   form.querySelectorAll('input,select,button').forEach((e) => { e.disabled = !server; });
   $('kb-acc-setup').hidden = server;
@@ -108,12 +118,15 @@
   };
   const eye = (title, r) => { const b = make('button', 'kb-btn', 'Посмотреть глазами'); b.type = 'button'; b.addEventListener('click', () => preview(title, r)); return b; };
   // Пока сервер не подключён, показываем права отделов по умолчанию: их можно посмотреть «глазами отдела».
-  const START = {fin: ['pay', 'debt'], hr: RIGHTS[1].items.map((x) => x[0]), acc: RIGHTS[2].items.map((x) => x[0]).filter((k) => k !== 'acc-kpn'), aho: RIGHTS[3].items.map((x) => x[0])};
+  const START = {ceo: Object.keys(NEED).flatMap((s) => NEED[s]).concat('tables').filter((x, i, a) => a.indexOf(x) === i), fin: ['pay', 'debt'], hr: RIGHTS[1].items.map((x) => x[0]), acc: RIGHTS[2].items.map((x) => x[0]).filter((k) => k !== 'acc-kpn'), aho: RIGHTS[3].items.map((x) => x[0])};
+  const rightsBy = (k) => (base && base.depts[k]) || START[k] || [];
   const opened = new Set();
   const remember = (d, key) => { d.open = opened.has(key); d.addEventListener('toggle', () => { if (d.open) opened.add(key); else opened.delete(key); }); };
 
   const draw = () => {
-    const users = base ? base.users : [], depts = base ? base.depts : START;
+    const users = base ? base.users : [], depts = Object.fromEntries(Object.keys(DEPTS).map((k) => [k, rightsBy(k)]));
+    $('kb-acc-update').hidden = !base || base.version >= 2;
+    hint();
     $('kb-dept-rights').replaceChildren(...Object.entries(DEPTS).map(([k, t]) => {
       const d = make('details', 'kb-row'), s = make('summary'), n = users.filter((u) => u.dept === k && !u.off).length;
       s.append(make('b', '', t), make('span', 'kb-note', 'открыто разделов: ' + depts[k].length + (base ? ' · сотрудников с доступом: ' + n : '')));
@@ -129,7 +142,7 @@
   };
   const row = (u) => {
     const d = make('details', 'kb-row' + (u.off ? ' off' : '')), s = make('summary');
-    const r = u.rights || base.depts[u.dept] || [];
+    const r = u.rights || rightsBy(u.dept);
     s.append(make('b', '', u.name), make('span', 'kb-note', u.login + ' · ' + (DEPTS[u.dept] || '') + ' · ' + (u.off ? 'доступ закрыт' : u.rights ? 'свой набор прав' : 'права отдела') + (u.last ? ' · вход ' + new Date(u.last).toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : ' · ещё не входил(а)')));
     d.append(s); remember(d, 'u:' + u.login);
     const body = make('div', 'kb-row-b'), line = make('div', 'kb-line');
@@ -149,10 +162,10 @@
     acts.append(eye(u.name, r), del); body.append(acts); d.append(body);
     return d;
   };
-  $('kb-code-copy').addEventListener('click', async (ev) => {
+  document.querySelectorAll('.kb-code-copy').forEach((x) => x.addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     try { const t = await fetch('server/Code.gs', {cache: 'no-store'}).then((r) => { if (!r.ok) throw 0; return r.text(); }); await navigator.clipboard.writeText(t); b.textContent = 'Код скопирован'; }
     catch (e) { b.textContent = 'Не скопировалось, откройте server/Code.gs'; }
-  });
+  }));
   draw();
 })();

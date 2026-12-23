@@ -58,8 +58,9 @@ const NEED = {
   coInfo: ['companies'], coDocs: ['companies'], gravix: ['gravix'], regimes: ['regimes']
 };
 const RIGHTS = [...new Set(Object.values(NEED).flat().concat('tables'))];
-// Права отделов, пока владелец их не поменял.
+// Права отделов, пока владелец их не поменял. Отделам, которых здесь нет, ничего не открыто. Названия отделов — в access.js.
 const DEPTS = {
+  ceo: RIGHTS,
   fin: ['pay', 'debt'],
   hr: ['hr-people', 'hr-pay', 'hr-leave', 'hr-left', 'hr-trips'],
   acc: ['acc-pay', 'acc-esf', 'acc-docs', 'acc-notes', 'acc-tasks', 'acc-errors'],
@@ -72,7 +73,8 @@ const read = (k) => { const s = props().getProperty(k); return s ? JSON.parse(s)
 const write = (k, v) => props().setProperty(k, JSON.stringify(v));
 const fail = (text, code) => { const e = new Error(text); e.code = code || 'bad'; throw e; };
 const clean = (list) => RIGHTS.filter((r) => Array.isArray(list) && list.includes(r));
-const deptRights = (d) => DEPTS[d] ? read('d:' + d) || DEPTS[d] : [];
+const isDept = (d) => /^[a-z]{2,12}$/.test(d);
+const deptRights = (d) => isDept(d) ? read('d:' + d) || (Object.prototype.hasOwnProperty.call(DEPTS, d) ? DEPTS[d] : []) : [];
 const rightsOf = (u) => u.rights ? clean(u.rights) : deptRights(u.dept);
 const random = () => Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
 const b64 = (bytes) => Utilities.base64Encode(bytes);
@@ -127,8 +129,9 @@ function list() {
     const u = JSON.parse(all[k]);
     users.push({login: k.slice(2), name: u.name, dept: u.dept, rights: u.rights, off: !!u.off, last: all['last:' + k.slice(2)] || ''});
   }
-  for (const d of Object.keys(DEPTS)) depts[d] = deptRights(d);
-  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts, sheets: typeof Sheets !== 'undefined'};
+  const names = Object.keys(DEPTS).concat(Object.keys(all).filter((k) => k.startsWith('d:')).map((k) => k.slice(2)), users.map((u) => u.dept));
+  for (const d of names) depts[d] = deptRights(d);
+  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts, sheets: typeof Sheets !== 'undefined', version: 2};
 }
 const user = (q) => read('u:' + mailOf(q.login)) || fail('Такой почты нет в списке');
 
@@ -172,20 +175,20 @@ const ACTIONS = {
     if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(mail)) fail('Проверьте почту: ' + mail);
     if (read('u:' + mail)) fail('У почты ' + mail + ' уже есть доступ');
     if (!String(q.name || '').trim()) fail('Укажите ФИО');
-    if (!DEPTS[q.dept]) fail('Выберите отдел');
+    if (!isDept(q.dept)) fail('Выберите отдел');
     write('u:' + mail, {name: String(q.name).trim().slice(0, 120), dept: q.dept, rights: null, off: false, ver: random()});
     return {mailed: send(mail, 'Вам открыт финансовый кабинет', 'Вам открыт доступ в финансовый кабинет: ' + SITE + '\n\nВведите там эту почту, нажмите «Получить код» и впишите код из письма. Пароль не нужен.')};
   }),
   update: locked((q) => {
     const u = user(q);
     if (q.name !== undefined && String(q.name).trim()) u.name = String(q.name).trim().slice(0, 120);
-    if (q.dept !== undefined && DEPTS[q.dept]) u.dept = q.dept;
+    if (q.dept !== undefined && isDept(q.dept)) u.dept = q.dept;
     if (q.rights !== undefined) u.rights = q.rights === null ? null : clean(q.rights);
     if (q.off !== undefined) { u.off = !!q.off; u.ver = random(); }
     write('u:' + mailOf(q.login), u);
   }),
   remove: locked((q) => { user(q); const l = mailOf(q.login); props().deleteProperty('u:' + l); props().deleteProperty('last:' + l); }),
-  dept: locked((q) => { if (!DEPTS[q.dept]) fail('Нет такого отдела'); write('d:' + q.dept, clean(q.rights)); })
+  dept: locked((q) => { if (!isDept(q.dept)) fail('Нет такого отдела'); write('d:' + q.dept, clean(q.rights)); })
 };
 
 function load(s) {

@@ -464,6 +464,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 
     <section class="kb-view" data-view="overview">
       <h1>Обзор</h1>
+      <p id="kb-empty" class="kb-cover" hidden>Вам пока не открыт ни один раздел. Сообщите руководителю.</p>
       <div class="kb-cards">
         <a class="kb-go" href="#money">
           <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M40 62 86 40l46 22-46 22z"/><path fill="#d3e0d9" d="m40 62 46 22v14L40 76z"/><path fill="#bfd3c8" d="m132 62-46 22v14l46-22z"/><path fill="#3f7355" d="m60 48 26-13 26 13-26 13z"/><path fill="#2c5540" d="m60 48 26 13v14L60 62z"/><path fill="#356349" d="m112 48-26 13v14l26-13z"/><path fill="#a8702a" d="m80 51 12-6 8 4-12 6z"/><path fill="#8a5a1e" d="m80 51 8 4v21l-8-4z"/></svg>
@@ -507,11 +508,20 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <section id="kb-acc-setup" class="kb-card">
         <h2>Подключите сервер доступа<small>Один раз, около 5 минут. До этого открыть доступ сотрудникам нельзя.</small></h2>
         <ol class="kb-steps">
-          <li><button id="kb-code-copy" class="kb-btn" type="button">Скопировать код сервера</button></li>
+          <li><button class="kb-btn kb-code-copy" type="button">Скопировать код сервера</button></li>
           <li>Откройте <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">новый проект Apps Script ↗</a> под своей почтой, удалите всё в редакторе, вставьте код и сохраните.</li>
           <li>Слева «Сервисы», плюс, выберите Google Sheets API, «Добавить».</li>
           <li>Справа вверху «Начать развёртывание» → «Новое развёртывание» → тип «Веб-приложение». Запуск от имени: «От моего имени». Доступ: «Все».</li>
           <li>Google попросит разрешение и предупредит, что приложение не проверено: это ваш же код, нажмите «Дополнительные настройки» и перейдите в проект. Затем скопируйте адрес, который заканчивается на /exec. Его нужно вписать в config.js, поле accessUrl.</li>
+        </ol>
+      </section>
+      <section id="kb-acc-update" class="kb-card" hidden>
+        <h2>Обновите код сервера<small>Один раз, 2 минуты. До этого новые отделы и CEO не сохранятся, остальное работает.</small></h2>
+        <ol class="kb-steps">
+          <li><button class="kb-btn kb-code-copy" type="button">Скопировать код сервера</button></li>
+          <li>В <a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script ↗</a> откройте проект кабинета, выделите весь код (Ctrl+A), вставьте новый (Ctrl+V) и сохраните (Ctrl+S).</li>
+          <li>«Начать развёртывание» → «Управление развёртываниями» → карандаш → Версия: «Новая версия» → «Развернуть». Адрес останется прежним.</li>
+          <li>Обновите эту страницу.</li>
         </ol>
       </section>
       <section class="kb-card">
@@ -519,9 +529,10 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <form id="kb-acc-form" class="kb-line" autocomplete="off">
           <label class="kb-f wide"><span>ФИО</span><input name="name" list="kb-people" placeholder="Фамилия Имя Отчество" required></label><datalist id="kb-people"></datalist>
           <label class="kb-f"><span>Почта</span><input name="login" type="email" placeholder="name@gmail.com" autocapitalize="none" spellcheck="false" required></label>
-          <label class="kb-f"><span>Отдел</span><select name="dept"></select></label>
+          <label class="kb-f"><span>Отдел</span><select name="dept" required></select></label>
           <button class="kb-btn main" type="submit">Открыть доступ и отправить письмо</button>
         </form>
+        <p id="kb-acc-hint" class="kb-note" hidden>Этому отделу пока ничего не открыто: сотрудник увидит пустой кабинет. Отметьте разделы ниже, в «Правах отделов».</p>
       </section>
       <section class="kb-card">
         <h2>Права отделов<small>Действуют сразу на всех сотрудников отдела, у кого нет своего набора. Точкой • отмечены чувствительные данные: прибыль, деньги, долги, налоги, зарплаты.</small></h2>
@@ -860,7 +871,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=5"></script>
+<script src="access.js?v=6"></script>
 <script src="runtime.js?v=13"></script>
 <script src="links.js?v=2"></script>
 <script src="app.js?v=6"></script>
