@@ -93,7 +93,8 @@ const send = (to, subject, body) => {
 };
 const sessionKey = (s) => 's:' + b64(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
 
-function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает'}); }
+const VERSION = 3;
+function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает', version: VERSION}); }
 function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
@@ -112,6 +113,8 @@ function owner(q) {
 }
 function session(q) {
   const key = sessionKey(q.session), s = JSON.parse(cache().get(key) || 'null');
+  // Просмотр владельца «глазами отдела»: только чтение, права отдела на сейчас.
+  if (s && s.dept) return {user: {name: ''}, rights: deptRights(s.dept)};
   const u = s && read('u:' + s.login);
   // Права читаем заново при каждом запросе: закрытый доступ перестаёт работать сразу.
   if (!u || u.off || u.ver !== s.ver) fail('Вход закончился, войдите ещё раз', 'session');
@@ -131,7 +134,7 @@ function list() {
   }
   const names = Object.keys(DEPTS).concat(Object.keys(all).filter((k) => k.startsWith('d:')).map((k) => k.slice(2)), users.map((u) => u.dept));
   for (const d of names) depts[d] = deptRights(d);
-  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts, sheets: typeof Sheets !== 'undefined', version: 2};
+  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts, sheets: typeof Sheets !== 'undefined', version: VERSION};
 }
 const user = (q) => read('u:' + mailOf(q.login)) || fail('Такой почты нет в списке');
 
@@ -170,6 +173,16 @@ const ACTIONS = {
     return trim(q.source, load(SOURCES[q.source]), s.rights);
   },
   list: (q) => { owner(q); return list(); },
+  // «Посмотреть глазами»: владелец получает такой же вход, как у сотрудника или отдела. Данные идут тем же путём и так же урезаются.
+  peek: (q) => {
+    owner(q);
+    let as;
+    if (q.login) { const u = user(q); if (u.off) fail('Доступ закрыт: этот человек в кабинет не войдёт'); as = {login: mailOf(q.login), ver: u.ver}; }
+    else { if (!isDept(q.dept)) fail('Нет такого отдела'); as = {dept: q.dept}; }
+    const s = random();
+    cache().put(sessionKey(s), JSON.stringify(as), 3600);
+    return {session: s, rights: session({session: s}).rights};
+  },
   create: locked((q) => {
     const mail = mailOf(q.login);
     if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(mail)) fail('Проверьте почту: ' + mail);

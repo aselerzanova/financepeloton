@@ -44,25 +44,35 @@
   window.kbAccess = {
     can,
     sources: (r) => Object.keys(NEED).filter((s) => NEED[s].some((x) => (r || []).includes(x))),
+    back: (text) => { now = null; $('kb-preview').hidden = true; location.hash = 'access'; paint(); say(text || '', true); },
     apply: (r, isOwner) => { now = r; owner = isOwner; base = null; $('kb-preview').hidden = true; paint(); if (owner && server) load(); }
   };
 
   // ---- «Посмотреть глазами сотрудника» ----
-  const preview = (title, r) => {
-    now = r;
-    $('kb-preview-t').textContent = 'Так кабинет видит: ' + title;
+  // Показываем не картинку, а настоящий вход: данные заново загружает сервер с правами этого человека или отдела.
+  const preview = async (title, who) => {
+    if (outdated(3)) { say(OLD, true); return; }
+    say('Открываю вид: ' + title + '…');
+    try { now = await window.kbPeek(who); } catch (e) { say(e.message, true); return; }
+    say('');
+    $('kb-preview-t').textContent = 'Так кабинет видит: ' + title + '. Данные отдаёт сервер, как при настоящем входе.';
     $('kb-preview').hidden = false;
     location.hash = 'overview';
     paint();
+    window.kbReload();
   };
-  $('kb-preview-x').addEventListener('click', () => { now = null; $('kb-preview').hidden = true; paint(); location.hash = 'access'; });
+  $('kb-preview-x').addEventListener('click', () => window.kbUnpeek(''));
 
   // ---- раздел «Доступ» ----
   const server = !!(window.KB_CONFIG || {}).accessUrl;
   let base = null;
   const box = $('kb-acc-msg');
   const say = (text, bad) => { box.textContent = text; box.className = 'kb-cover ' + (bad ? 'bad' : 'ok'); box.hidden = !text; };
+  // Кабинет на сайте новее, чем код в Apps Script.
+  const outdated = (v) => !!base && !(base.version >= v);
+  const OLD = 'Сначала обновите код сервера, карточка вверху страницы. Сейчас в Google работает старый код: он не знает новых отделов, поэтому их права не сохраняются.';
   const send = async (action, data, done) => {
+    if (outdated(2) && data.dept && !['fin', 'acc', 'hr', 'aho'].includes(data.dept)) { say(OLD, true); draw(); return false; }
     say('Сохраняю…');
     try { base = await window.kbServer(action, data); say(base.mailed === false ? done + '. Письмо не ушло, сообщите сотруднику сами.' : done, base.mailed === false); draw(); return true; }
     catch (e) { say(e.message, true); draw(); return false; }
@@ -98,25 +108,28 @@
     b.disabled = false;
   });
 
+  // Пока права не сохранены, просмотр закрыт: он показывает только то, что действует на самом деле.
   const chips = (list, onSave) => {
     const wrap = make('div', 'kb-chips'), picked = new Set(list);
+    const dirty = () => { save.hidden = note.hidden = false; const e = out.closest('.kb-row-b').querySelector('.kb-eye'); if (e) e.disabled = true; };
     for (const g of RIGHTS) {
       const f = make('fieldset'), lg = make('legend'), all = make('button', '', g.group); all.type = 'button'; all.title = 'Включить или выключить всё';
       const boxes = [];
-      all.addEventListener('click', () => { const on = !g.items.every(([k]) => picked.has(k)); g.items.forEach(([k], i) => { boxes[i].checked = on; if (on) picked.add(k); else picked.delete(k); }); save.hidden = false; });
+      all.addEventListener('click', () => { const on = !g.items.every(([k]) => picked.has(k)); g.items.forEach(([k], i) => { boxes[i].checked = on; if (on) picked.add(k); else picked.delete(k); }); dirty(); });
       lg.appendChild(all); f.appendChild(lg);
       for (const [k, t] of g.items) {
         const l = make('label'), i = make('input'); i.type = 'checkbox'; i.checked = picked.has(k);
-        i.addEventListener('change', () => { if (i.checked) picked.add(k); else picked.delete(k); save.hidden = false; });
+        i.addEventListener('change', () => { if (i.checked) picked.add(k); else picked.delete(k); dirty(); });
         l.append(i, make('span', '', t + (SENSITIVE.includes(k) ? ' •' : ''))); boxes.push(i); f.appendChild(l);
       }
       wrap.appendChild(f);
     }
     const save = make('button', 'kb-btn main', 'Сохранить права'); save.type = 'button'; save.hidden = true;
     save.addEventListener('click', () => { save.disabled = true; onSave([...picked]); });
-    const out = make('div', 'kb-chips-w'); out.append(wrap, save); return out;
+    const note = make('p', 'kb-note', 'Права ещё не сохранены. «Посмотреть глазами» откроется после сохранения.'); note.hidden = true;
+    const out = make('div', 'kb-chips-w'); out.append(wrap, note, save); return out;
   };
-  const eye = (title, r) => { const b = make('button', 'kb-btn', 'Посмотреть глазами'); b.type = 'button'; b.addEventListener('click', () => preview(title, r)); return b; };
+  const eye = (title, who) => { const b = make('button', 'kb-btn kb-eye', 'Посмотреть глазами'); b.type = 'button'; b.addEventListener('click', () => preview(title, who)); b.disabled = !server || !!who.off; return b; };
   // Пока сервер не подключён, показываем права отделов по умолчанию: их можно посмотреть «глазами отдела».
   const START = {ceo: Object.keys(NEED).flatMap((s) => NEED[s]).concat('tables').filter((x, i, a) => a.indexOf(x) === i), fin: ['pay', 'debt'], hr: RIGHTS[1].items.map((x) => x[0]), acc: RIGHTS[2].items.map((x) => x[0]).filter((k) => k !== 'acc-kpn'), aho: RIGHTS[3].items.map((x) => x[0])};
   const rightsBy = (k) => (base && base.depts[k]) || START[k] || [];
@@ -125,7 +138,7 @@
 
   const draw = () => {
     const users = base ? base.users : [], depts = Object.fromEntries(Object.keys(DEPTS).map((k) => [k, rightsBy(k)]));
-    $('kb-acc-update').hidden = !base || base.version >= 2;
+    $('kb-acc-update').hidden = !base || base.version >= 3;
     hint();
     $('kb-dept-rights').replaceChildren(...Object.entries(DEPTS).map(([k, t]) => {
       const d = make('details', 'kb-row'), s = make('summary'), n = users.filter((u) => u.dept === k && !u.off).length;
@@ -133,7 +146,7 @@
       d.append(s); remember(d, 'd:' + k);
       const body = make('div', 'kb-row-b'), c = chips(depts[k], (r) => send('dept', {dept: k, rights: r}, 'Права отдела «' + t + '» сохранены'));
       if (!server) c.querySelectorAll('input,button').forEach((e) => { e.disabled = true; });
-      body.append(c, eye(t, depts[k])); d.append(body);
+      body.append(c, eye('отдел «' + t + '»', {dept: k})); d.append(body);
       return d;
     }));
     const on = users.filter((u) => !u.off).length;
@@ -159,7 +172,7 @@
     del.type = 'button';
     let sure = false;
     del.addEventListener('click', () => { if (!sure) { sure = true; del.textContent = 'Точно удалить?'; setTimeout(() => { sure = false; del.textContent = 'Удалить'; }, 4000); return; } send('remove', {login: u.login}, 'Доступ удалён: ' + u.name); });
-    acts.append(eye(u.name, r), del); body.append(acts); d.append(body);
+    acts.append(eye(u.name, {login: u.login, off: u.off}), del); body.append(acts); d.append(body);
     return d;
   };
   document.querySelectorAll('.kb-code-copy').forEach((x) => x.addEventListener('click', async (ev) => {

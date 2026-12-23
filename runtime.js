@@ -90,7 +90,7 @@
     try { return await fn(); } finally { const next = queue.shift(); if (next) next(); else running -= 1; }
   };
   const fetchSource = (s, name) => {
-    if (session) return slot(() => call({action: 'data', session, source: name}));
+    if (session) { const s0 = session; return slot(() => call({action: 'data', session: s0, source: name})); }
     const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + s.id;
     if (s.type === 'values') return api(base + '/values/' + encodeURIComponent(s.range));
     if (s.type === 'batch') return api(base + '/values:batchGet?' + s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&')).then((a) => (a.valueRanges || []).map((x) => x.values || []));
@@ -117,9 +117,17 @@
   };
 
   let busy = false;
+  // Номер входа. Ответы, пришедшие уже после смены входа, выбрасываем: чужие цифры не должны попасть на экран.
+  let turn = 0;
+  const wipe = () => {
+    turn += 1; busy = false;
+    for (const k of Object.keys(state)) state[k] = {status: 'loading'};
+    render();
+  };
   const loadAll = async () => {
     if (busy) return;
     busy = true;
+    const mine = turn;
     const btn = document.getElementById('kb-refresh');
     btn.disabled = true;
     // При обновлении старые цифры остаются на экране, пока не придут новые.
@@ -139,9 +147,11 @@
       const def = loaders[name];
       try {
         const answer = await fetchSource(SOURCES[name], name);
+        if (mine !== turn) return;
         const out = def.fn({answer});
         state[name] = {status: 'ok', data: out.rows || out};
       } catch (e) {
+        if (mine !== turn) return;
         console.error(name, e);
         if (e.code === 'session') ended = true;
         errs.push((SOURCES[name].title || name) + ': ' + e.message);
@@ -149,6 +159,8 @@
       }
       runCalcs(); render();
     }));
+    if (mine !== turn) return;
+    if (ended && peeking) { window.kbUnpeek('Просмотр закончился. Откройте его ещё раз.'); return; }
     if (ended) { btn.disabled = false; busy = false; leave('Вход закончился, войдите ещё раз.'); return; }
     const st = document.getElementById('kb-status');
     const time = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
@@ -197,7 +209,8 @@
           }
           try { localStorage.setItem('kb_hint', email); } catch (e) {}
           document.getElementById('kb-user').textContent = email;
-          session = null; rights = null; window.kbAccess.apply(null, true);
+          if (session) wipe();
+          session = null; rights = null; peeking = false; window.kbAccess.apply(null, true);
           gate.hidden = true; app.hidden = false;
           loadAll();
         } catch (e) { msg.textContent = 'Ошибка входа: ' + e.message; }
@@ -216,7 +229,24 @@
   // Вход сотрудника: почта, затем код из письма.
   const staff = document.getElementById('kb-staff');
   staff.hidden = !cfg.accessUrl;
+  // «Посмотреть глазами»: тот же вход и та же загрузка, что у сотрудника. Свои цифры сначала стираем.
+  let peeking = false;
+  window.kbPeek = async (who) => {
+    const me = await window.kbServer('peek', who);
+    wipe();
+    session = me.session; rights = me.rights; peeking = true;
+    return rights;
+  };
+  window.kbUnpeek = (text) => {
+    if (session) call({action: 'logout', session}).catch(() => {});
+    wipe();
+    session = null; rights = null; peeking = false;
+    window.kbAccess.back(text);
+    if (token && tokenExp > Date.now()) loadAll(); else signIn();
+  };
+  window.kbReload = () => loadAll();
   const enter = (s, me) => {
+    wipe(); peeking = false;
     session = s; rights = me.rights; token = null;
     document.getElementById('kb-user').textContent = me.name;
     window.kbAccess.apply(rights, false);
@@ -225,10 +255,9 @@
   };
   const leave = (text) => {
     try { sessionStorage.removeItem('kb_tok'); sessionStorage.removeItem('kb_ses'); } catch (e) {}
-    token = null; session = null; rights = null;
+    token = null; session = null; rights = null; peeking = false;
     // Чужие цифры не должны остаться на экране для следующего вошедшего.
-    for (const k of Object.keys(state)) state[k] = {status: 'loading'};
-    render();
+    wipe();
     app.hidden = true; gate.hidden = false; msg.textContent = text || '';
   };
   const codeRow = document.getElementById('kb-code-row'), again = document.getElementById('kb-code-again'), go = staff.querySelector('[type=submit]');

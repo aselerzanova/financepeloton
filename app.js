@@ -363,7 +363,9 @@
     description: 'Сумма строк мастер-реестра в тенге за 7 дней, считая сегодняшний (другие валюты отдельно, fx), без внутренних оборотов, и остаток на счетах.',
     inputs: ['registry', 'cash'],
     fn: (all, cash) => {
-      const acc = (cash.find((x) => x.key === 'cash_mt') || {}).value || 0;
+      const mt = cash.find((x) => x.key === 'cash_mt');
+      if (!mt) return []; // остаток закрыт правами: не сравниваем платежи с нулём
+      const acc = mt.value || 0;
       const d = new Date(), p = (x) => String(x).padStart(2, '0'), f = (x) => x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
       const from = f(d); const e = new Date(d); e.setDate(e.getDate() + 6); const to = f(e);
       const rows = all.filter((r) => !r.internal && r.date >= from && r.date <= to);
@@ -595,11 +597,12 @@
   stack('loanBar', 'loanSum', (rows) => rows.length ? [{label: 'Основной долг (освоено)', note: '', amount: rows[0].od, color: pal[0]}, {label: 'Проценты по графику', note: '', amount: rows[0].pct, color: pal[2]}] : []);
   dash.draw('cover', (el) => {
     const w = dash.data('week');
-    if (w.status !== 'ok') { el.textContent = ''; return; }
+    el.classList.remove('ok', 'bad');
+    if (w.status !== 'ok' || !w.data.length) { el.textContent = ''; return; }
     const acc = (w.data[0] || {}).acc || 0;
     const need = (w.data[0] || {}).sum || 0;
     const ok = acc >= need;
-    el.className = 'kb-cover ' + (ok ? 'ok' : 'bad');
+    el.classList.add(ok ? 'ok' : 'bad');
     const fx = (w.data[0] || {}).fx;
     el.textContent = 'Платежи по реестру на 7 дней, считая сегодня: ' + money(need) + '. Денег ' + money(acc) + (ok ? ' — хватает, запас ' + money(acc - need) + '.' : ' — не хватает ' + money(need - acc) + '.') + (fx ? ' Ещё ' + fx + ' в валюте, в этот расчёт не входят.' : '');
   });

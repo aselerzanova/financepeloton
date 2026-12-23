@@ -185,7 +185,8 @@ h1,h2,h3,p{margin:0}
 input:not([type=checkbox]),select{font:14px/1.3 var(--sans);color:var(--ink);background:#fff;border:1px solid #c5d5cb;border-radius:10px;padding:9px 11px;width:100%;min-width:0}
 input:disabled,select:disabled{background:#f1f5f2;color:var(--muted)}
 input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;flex:none}
-#kb-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#kb-acc-msg{position:sticky;top:calc(var(--toph) + 8px);z-index:4;box-shadow:0 4px 14px rgba(20,40,30,.14)}
+#kb-preview{position:sticky;top:calc(var(--toph) + 8px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .kb-side .kb-beat{display:block;padding:0 12px 14px;font-size:13px;border-radius:10px}
 .kb-beat svg{display:block;width:100%;height:36px;fill:none;stroke:#3a5a48;stroke-width:1.5;margin-bottom:6px}
 .kb-beat .run{stroke:#7fd6a3;stroke-width:2;stroke-dasharray:18 100;animation:beat 3.2s linear infinite}
@@ -317,6 +318,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   .kb-sub{display:flex;padding:0;background:rgba(255,255,255,.07);border-radius:10px}
   .kb-side .kb-sub a{padding:9px 12px}
   .kb-fold{scroll-margin-top:calc(var(--toph) + 72px)}
+  #kb-acc-msg,#kb-preview{top:calc(var(--toph) + 64px);z-index:3}
   .kb-fold>summary{padding:14px 16px;gap:12px}
   .kb-fold-b{padding:4px 16px 16px}
   .kb{margin-left:0;padding:18px 16px 40px}
@@ -516,11 +518,11 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         </ol>
       </section>
       <section id="kb-acc-update" class="kb-card" hidden>
-        <h2>Обновите код сервера<small>Один раз, 2 минуты. До этого новые отделы и CEO не сохранятся, остальное работает.</small></h2>
+        <h2>Обновите код сервера<small>Один раз, 2 минуты. До этого новые отделы и CEO не сохраняются, а «Посмотреть глазами» не открывается.</small></h2>
         <ol class="kb-steps">
           <li><button class="kb-btn kb-code-copy" type="button">Скопировать код сервера</button></li>
           <li>В <a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script ↗</a> откройте проект кабинета, выделите весь код (Ctrl+A), вставьте новый (Ctrl+V) и сохраните (Ctrl+S).</li>
-          <li>«Начать развёртывание» → «Управление развёртываниями» → карандаш → Версия: «Новая версия» → «Развернуть». Адрес останется прежним.</li>
+          <li>«Начать развёртывание» → «Управление развёртываниями» → карандаш → Версия: <b>«Новая версия»</b> → «Развернуть». Просто сохранить код мало: без новой версии Google продолжит работать по старому. Адрес останется прежним.</li>
           <li>Обновите эту страницу.</li>
         </ol>
       </section>
@@ -871,10 +873,10 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=6"></script>
-<script src="runtime.js?v=13"></script>
+<script src="access.js?v=7"></script>
+<script src="runtime.js?v=14"></script>
 <script src="links.js?v=2"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=3"></script>
