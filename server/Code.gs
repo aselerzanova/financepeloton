@@ -35,7 +35,9 @@ const SOURCES = {
   ahoRent: {type: 'batch', id: '19DFKK0OqsYlC6gneaNt-1HonXm9G3O3GtuRGNH3lNUk',
     ranges: ["'сведения о аренде'!A1:K200", "'Прочая аренда'!A1:F100", "'Арендаторы'!A1:L100"]},
   ahoAssets: {type: 'values', id: '1Q0Bi2lIIf3n43mdZSMnH5yE8sjLPi9Feaw_XfvhZxP4', range: "'свод ОС'!A1:G2000"},
-  ahoCar: {type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"}
+  ahoCar: {type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"},
+  // Компании
+  coInfo: {type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"}
 };
 
 // Какое право открывает какую таблицу.
@@ -44,7 +46,8 @@ const NEED = {
   registry: ['pay', 'aho-pay'], uo: ['uo'],
   hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
   accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
-  ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car']
+  ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'],
+  coInfo: ['companies']
 };
 const RIGHTS = [...new Set(Object.values(NEED).flat().concat('tables'))];
 // Права отделов, пока владелец их не поменял.
@@ -175,6 +178,42 @@ function load(s) {
   return Sheets.Spreadsheets.get(s.id, {ranges: s.ranges, includeGridData: true, fields: s.fields});
 }
 
+// >>> общий код с companies.js: что остаётся от личных данных
+const coLabel = (s) => String(s || '').toLowerCase().replace(/^\s*c/, 'с').replace(/[\s(),.]+/g, ' ').trim();
+// Из записи о человеке берём только имя: до первой запятой, цифры, скобки или слова «ИИН».
+const coName = (s) => {
+  const m = String(s || '').replace(/^\s*\d+\s*[).]\s*/, '').split(/[,\n\r\d(]|ИИН|БИН/)[0].replace(/\s+с\s*$/, '').replace(/\s+/g, ' ').trim();
+  return /^[\p{L}\s"'«»“”.\-–]{2,80}$/u.test(m) ? m : '';
+};
+// Учредители: имя и доля.
+const coOwners = (s) => {
+  const list = String(s || '').split(/(?:^|[\r\n])\s*(?=\d+\s*[).]\s*\p{L})/u).map((p) => {
+    const n = coName(p), d = p.match(/доля\D{0,6}(\d+(?:[.,]\d+)?)\s*%/i) || p.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    return n && n + (d ? ', ' + d[1] + '%' : '');
+  }).filter(Boolean);
+  return list.length > 1 ? list.map((x, i) => (i + 1) + ') ' + x).join('\n') : list.join('');
+};
+// <<< общий код
+// Строки листа «Сведения», которые можно отдать сотруднику. Всё, чего здесь нет, не отправляем: телефоны руководителей, доверенные лица и прочее.
+const CO_ROWS = ['наименование', 'бин', 'дата создания', 'юридический адрес', 'адрес склада', 'рабочий тел', 'эл почта', 'должность', 'руководитель', 'учредитель', 'уставный капитал', 'субъектность', 'окэд', 'кбе', 'талон', 'лицензи', 'срок лицензии', 'сертификат iso', 'отп', 'эцп ключ', 'недвижимое', 'движимое', 'расчетные счета', 'код огд', 'налоговый режим', 'ндс', 'численность'];
+function trimCompanies(v, names) {
+  let last = '';
+  const out = [];
+  for (const r of v) {
+    const l = coLabel(r[0]);
+    if (l) last = l;
+    if (l ? !CO_ROWS.some((x) => l.startsWith(x)) : !last.startsWith('недвижимое')) continue;
+    out.push(r.map((c, i) => {
+      if (!i) return c;
+      if (l.startsWith('руководитель')) return coName(c);
+      if (l.startsWith('учредитель')) return coOwners(c);
+      if (l.startsWith('численность') && !names) return (String(c).match(/^\s*Всего:\s*\d+[^\n\r\d]{0,8}/i) || [''])[0].trim();
+      return String(c == null ? '' : c).replace(/ИИН\D{0,5}\d{12,13}/gi, '');
+    }));
+  }
+  return out;
+}
+
 // Одна таблица нужна нескольким разделам: лишнее для сотрудника вырезаем до отправки.
 function trim(name, a, rights) {
   const can = (r) => rights.includes(r);
@@ -188,6 +227,7 @@ function trim(name, a, rights) {
     // Остаются шапка, строки с названиями компаний и платежи АХО.
     return {values: v.filter((r, i) => !i || (c >= 0 && low(r[c]) === 'ахо') || (low(r[0]) && r.slice(1).every((x) => !low(x))))};
   }
+  if (name === 'coInfo') return {values: trimCompanies(a.values || [], can('hr-people'))};
   if (name === 'hrBook') {
     let [co, mon, ppl] = a;
     if (!can('hr-pay')) {

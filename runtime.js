@@ -30,7 +30,9 @@
     ahoRent: {title: 'Инфо аренда', type: 'batch', id: '19DFKK0OqsYlC6gneaNt-1HonXm9G3O3GtuRGNH3lNUk',
       ranges: ["'сведения о аренде'!A1:K200", "'Прочая аренда'!A1:F100", "'Арендаторы'!A1:L100"]},
     ahoAssets: {title: 'ОС сотрудников', type: 'values', id: '1Q0Bi2lIIf3n43mdZSMnH5yE8sjLPi9Feaw_XfvhZxP4', range: "'свод ОС'!A1:G2000"},
-    ahoCar: {title: 'Бронь служебного авто', type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"}
+    ahoCar: {title: 'Бронь служебного авто', type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"},
+    // Компании: реквизиты, сроки, личные данные руководителей показываются только владельцу
+    coInfo: {title: 'Данные всех ТОО', type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"}
   };
 
   const loaders = {}, calcs = {}, draws = {}, state = {};

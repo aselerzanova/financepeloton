@@ -104,6 +104,7 @@
   };
   S.rentLine = () => { const d = rows('ahoRent'); return d && strip('Когда заканчиваются договоры аренды', d.filter((r) => r.till && r.days !== null).map((r) => ({days: r.days, red: 14, amber: 30, tip: r.company + ': ' + r.what.toLowerCase() + '\nдо ' + ru(r.till) + ', ' + (r.days < 0 ? 'истёк' : 'осталось ' + r.days + ' дн.')})), 540, [0, 90, 180, 360, 540]); };
   S.esfLine = () => { const d = rows('accEsf'); return d && strip('Ближайшие сроки ЭСФ', d.filter((r) => r.left && r.days !== null).map((r) => ({days: r.days, red: 3, amber: 7, tip: r.name + '\nне выписано строк: ' + r.left + '\nосталось ' + r.days + ' дн.'})), 15, [0, 5, 10, 15]); };
+  window.kbStrip = strip;
   // День служебного авто с 8 до 20 часов.
   S.car = () => {
     const d = rows('ahoCar'); if (!d) return null;

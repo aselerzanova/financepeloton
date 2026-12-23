@@ -317,6 +317,64 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   .kb-card{padding:16px}
 }
 @media(max-width:520px){.kb-brand b{font-size:11.5px;line-height:1.15}.kb-cards,.kb-cards.three{grid-template-columns:minmax(0,1fr)}.kb-go svg{height:84px}.kb-go i{top:94px}.kb .n{font-size:26px}}
+.kb-co-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kb-co-tools input[type=search]{flex:1 1 260px;min-width:0;font:15px var(--sans);padding:10px 13px;border:1px solid #a9c6b7;border-radius:10px;background:#fff;color:var(--ink)}
+.kb-co-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
+.kb-co{position:relative;display:grid;gap:12px;align-content:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;transition:border-color .15s,transform .15s}
+.kb-co:hover{border-color:var(--green);transform:translateY(-2px)}
+.kb-co:has(input:checked){border-color:var(--green);background:#f6fbf8}
+.kb-co-open{all:unset;cursor:pointer;font-size:17px;line-height:1.3;padding-right:34px}
+.kb-co-open b{font-weight:600}
+.kb-co-open::after{content:'';position:absolute;inset:0;border-radius:var(--r)}
+.kb-co-open:focus-visible::after{outline:2px solid var(--green);outline-offset:2px}
+.kb-co-pick{position:absolute;right:6px;top:6px;z-index:1;padding:10px;cursor:pointer}
+.kb-co-pick input{display:block;width:18px;height:18px;margin:0;accent-color:var(--green)}
+.kb-co dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:13.5px}
+.kb-co dt{color:var(--muted)}
+.kb-co dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kb .none,.kb-co-dialog .none{color:#7d6a3a;font-style:italic}
+.kb-co-ecp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:13px;align-self:end}
+.kb-co-ecp b{font-weight:600;color:var(--green-d)}
+.kb-co-ecp b.red{color:var(--bad)}
+.kb-co-ecp b.amber{color:#8a5f00}
+.kb-co-track{flex:0 0 100%;height:6px;border-radius:4px;background:var(--soft);overflow:hidden}
+.kb-co-track i{display:block;height:100%;border-radius:4px;background:#2f8a5b}
+.kb-co-track i.red{background:var(--bad)}
+.kb-co-track i.amber{background:#c98500}
+.kb-co-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+.kb-co-terms>div{display:grid;gap:8px;align-content:start}
+.kb-co-terms h3{font-size:14px;font-weight:600}
+.kb-co-term{font:13.5px/1.35 var(--sans);color:var(--ink);text-align:left;display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;background:#fff;cursor:pointer}
+.kb-co-term.amber{border-left-color:#c98500}
+.kb-co-term:hover{background:var(--soft)}
+.kb-co-term b{font-weight:600}
+.kb-co-term span{color:var(--muted)}
+.kb-co-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px 14px;margin-top:12px;font-size:13.5px}
+.kb-co-fields label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.kb-co-fields input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+#kb-co-more summary{cursor:pointer;font-weight:500;color:var(--green-d)}
+.kb-view .wait .kb-co-tools{visibility:hidden}
+.kb-co-dialog{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0 24px 24px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);overflow-y:auto}
+.kb-co-dialog::backdrop{background:rgba(16,28,22,.55)}
+.kb-co-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 12px;background:var(--bg)}
+.kb-co-head h2{font-size:22px;outline:0;min-width:0;overflow-wrap:anywhere}
+.kb-co-dialog .kb-acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.kb-co-dialog select{width:auto;flex:0 1 auto;font:14px var(--sans);max-width:100%;min-width:0;padding:8px 10px;border:1px solid #a9c6b7;border-radius:10px;background:#fff;color:var(--ink)}
+.kb-co-grid{columns:2;column-gap:14px}
+.kb-co-b{break-inside:avoid;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.kb-co-b h3{font-size:16px;font-weight:600;margin-bottom:10px}
+.kb-co-b dl{margin:0;font-size:14px}
+.kb-co-b dt{font-size:12.5px;color:var(--muted)}
+.kb-co-b dd{margin:1px 0 9px;white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kb-co-b ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
+.kb-co-b small{display:block;color:var(--muted);font-size:12.5px}
+.kb-pill{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:12.5px;background:#e3f1e8}
+.kb-pill.red{background:#fbe9e4;color:var(--bad)}
+.kb-pill.amber{background:#fbf0d6;color:#7a5300}
+#kb-print{display:none}
+@media(max-width:760px){.kb-co-grid{columns:1}.kb-co-dialog{padding:0 14px 14px}}
+@media print{body.kb-printing{background:#fff}body.kb-printing>*{display:none!important}body.kb-printing>#kb-print{display:block!important}#kb-print h1{font-size:22px;margin-bottom:12px}#kb-print .kb-co-b{padding:10px 12px;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.kb-co{transition:none}}
 </style>
 <script src="config.js?v=8"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.kbStart && window.kbStart()"></script>
@@ -363,6 +421,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#acc-errors" data-nav="acc-errors">Замечания</a></div></div>
       <div class="kb-grp"><button type="button" data-group="aho" aria-expanded="false" aria-controls="grp-aho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>АХО</span><i aria-hidden="true"></i></button>
         <div id="grp-aho" class="kb-sub" hidden><a href="#aho-rent" data-nav="aho-rent">Аренда</a><a href="#aho-pay" data-nav="aho-pay">Платежи АХО</a><a href="#aho-assets" data-nav="aho-assets">Основные средства</a><a href="#aho-car" data-nav="aho-car">Служебное авто</a></div></div><hr>
+      <a href="#companies" data-nav="companies"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12.500h18M12 11.500v2"/></svg><span>Компании</span><span class="kb-badge" data-draw="coBadge" hidden></span></a>
       <a href="#tables" data-nav="tables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>Рабочие таблицы</span></a>
     </nav>
   </aside>
@@ -643,6 +702,19 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <section class="kb-card"><h2>Другие таблицы и папки</h2><div class="kb-links"><ul><li><a href="https://docs.google.com/spreadsheets/d/17ihIbVscrXkUdg9Tlr7qe_HwRA0ayXWYs9BUklW_g7Y/edit" target="_blank" rel="noopener">Материалы 2026</a></li><li><a href="https://drive.google.com/file/d/1eW7yrDPWDHLMe6zhR-utt2oJ1CgKM6ZU/view" target="_blank" rel="noopener">АХО__.xlsx: статьи затрат, коммунальные, переводчик</a></li></ul></div></section>
     </section>
 
+    <section class="kb-view" data-view="companies" hidden>
+      <div class="kb-h"><h1>Компании</h1><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></div>
+      <section class="kb-card"><h2>Сроки<small>ЭЦП и лицензии. У талонов и ISO в таблице записана дата выдачи, поэтому срок по ним не считается</small></h2><div id="kb-co-terms" class="kb-view"></div></section>
+      <div class="kb-view" data-draw="companies">
+        <div class="kb-co-tools"><input id="kb-co-q" type="search" placeholder="Название, БИН или руководитель" aria-label="Поиск компании" autocomplete="off"><div id="kb-co-filters" class="kb-co-tools"></div></div>
+        <div id="kb-co-list" class="kb-co-list"></div>
+      </div>
+      <section class="kb-card"><h2>Выгрузка в Excel<small>Отметьте компании галочками или скачайте всё, что на экране. ИИН, удостоверения, даты рождения и домашние адреса не выгружаются</small></h2>
+        <details id="kb-co-more"><summary>Какие поля выгрузить</summary><div id="kb-co-fields" class="kb-co-fields"></div></details>
+        <div class="kb-co-tools"><button id="kb-co-save" class="kb-btn main" type="button">Скачать Excel</button><button id="kb-co-clear" class="kb-btn" type="button" hidden>Снять выбор</button></div>
+      </section>
+    </section>
+
     <section class="kb-view" data-view="tables" hidden>
       <h1>Рабочие таблицы</h1>
       <section class="kb-card">
@@ -684,7 +756,9 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       </section>
     </section>
   </main>
+  <dialog id="kb-co-dialog" class="kb-co-dialog" aria-label="Карточка компании"></dialog>
 </div>
+<div id="kb-print"></div>
 <script>
 // Переключение разделов по адресу (#money, #pay …).
 (function () {
@@ -724,11 +798,12 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=1"></script>
-<script src="runtime.js?v=8"></script>
+<script src="access.js?v=2"></script>
+<script src="runtime.js?v=9"></script>
 <script src="app.js?v=5"></script>
 <script src="depts.js?v=1"></script>
-<script src="scenes.js?v=1"></script>
+<script src="scenes.js?v=2"></script>
+<script src="companies.js?v=1"></script>
 <script src="pulse.js?v=2"></script>
 </body>
 </html>
