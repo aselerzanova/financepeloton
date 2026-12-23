@@ -252,7 +252,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 .kb-house .blink{animation:blink 2s ease-in-out infinite}
 @keyframes blink{50%{fill:#b3402a}}
 .kb-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end}
-.kb-cols>a{text-decoration:none;display:grid;justify-items:center;gap:4px;min-width:0}
+.kb-cols>a,.kb-cols>div{text-decoration:none;display:grid;justify-items:center;gap:4px;min-width:0}
 .kb-cols i{display:block;width:100%;max-width:46px;border-radius:4px 4px 0 0;background:#2f8a5b;transform-origin:bottom;animation:grow .7s ease-out}
 .kb-cols>a:hover i{background:var(--green-d)}
 .kb-cols b{font-size:13px;font-weight:600}
@@ -363,6 +363,12 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 .kb-co-fields input{width:17px;height:17px;margin:0;accent-color:var(--green)}
 #kb-co-more summary{cursor:pointer;font-weight:500;color:var(--green-d)}
 .kb-view .wait .kb-co-tools{visibility:hidden}
+.kb-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;align-items:start}
+.kb-m a.n{text-decoration:none}
+.kb-m a.n:hover{text-decoration:underline;text-underline-offset:5px}
+.kb-m a.n.kb-neg{color:var(--bad)}
+.kb-list li .kb-co-track{margin-top:7px}
+#kb-gx-list,#kb-rg-list,#kb-rg-none{margin-top:0}
 .kb-co-dialog{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0 24px 24px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);overflow-y:auto}
 .kb-co-dialog::backdrop{background:rgba(16,28,22,.55)}
 .kb-co-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 12px;background:var(--bg)}
@@ -440,6 +446,8 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#acc-errors" data-nav="acc-errors">Замечания</a></div></div>
       <div class="kb-grp"><button type="button" data-group="aho" aria-expanded="false" aria-controls="grp-aho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>АХО</span><i aria-hidden="true"></i></button>
         <div id="grp-aho" class="kb-sub" hidden><a href="#aho-rent" data-nav="aho-rent">Аренда</a><a href="#aho-pay" data-nav="aho-pay">Платежи АХО</a><a href="#aho-assets" data-nav="aho-assets">Основные средства</a><a href="#aho-car" data-nav="aho-car">Служебное авто</a></div></div><hr>
+      <a href="#gravix" data-nav="gravix"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4M4 21h6M4 7h16M7 4l10 3M17 7v5M15 12h4v4h-4z"/></svg><span>GravIX</span></a>
+      <a href="#regimes" data-nav="regimes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3-3M19 16H6l3 3"/><circle cx="12" cy="12" r="1"/></svg><span>Режимы контрагентов</span></a>
       <a href="#companies" data-nav="companies"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12.500h18M12 11.500v2"/></svg><span>Компании</span><span class="kb-badge" data-draw="coBadge" hidden></span></a>
       <a href="#tables" data-nav="tables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>Рабочие таблицы</span></a>
     </nav>
@@ -721,6 +729,37 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <section class="kb-card"><h2>Другие таблицы и папки</h2><div class="kb-links"><ul><li><a href="https://docs.google.com/spreadsheets/d/17ihIbVscrXkUdg9Tlr7qe_HwRA0ayXWYs9BUklW_g7Y/edit" target="_blank" rel="noopener">Материалы 2026</a></li><li><a href="https://drive.google.com/file/d/1eW7yrDPWDHLMe6zhR-utt2oJ1CgKM6ZU/view" target="_blank" rel="noopener">АХО__.xlsx: статьи затрат, коммунальные, переводчик</a></li></ul></div></section>
     </section>
 
+    <section class="kb-view" data-view="gravix" hidden>
+      <div class="kb-h"><div><h1>GravIX</h1><p id="kb-gx-date" class="kb-note"></p></div><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1Eftp6mCopwpq5tQCWKKgaY9yns9_AypDRmQ-BNT4H8o/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></div>
+      <div class="kb-view" data-draw="gravix">
+        <section class="kb-card"><h2>Главное<small>Нажмите на цифру, чтобы открыть строку в таблице</small></h2><div id="kb-gx-tiles" class="kb-grid"></div></section>
+        <div class="kb-two">
+          <section class="kb-card"><h2>НДС по кварталам<small>Лист «Итог»</small></h2><div data-draw="gxVat"></div></section>
+          <section class="kb-card"><h2>КПН за год<small>Лист «Итог»</small></h2><div data-draw="gxKpn"></div></section>
+        </div>
+        <section class="kb-card"><h2>Договоры<small>Лист «Долг по договорам», без услуг техники. Сумма договора уже с допкой. Полоска показывает, какая часть договора оплачена</small></h2>
+          <div class="kb-co-tools"><input id="kb-gx-q" type="search" placeholder="Контрагент" aria-label="Поиск контрагента GravIX" autocomplete="off"><div id="kb-gx-filters" class="kb-co-tools"></div></div>
+          <p id="kb-gx-note" class="kb-cover bad"></p>
+          <p id="kb-gx-sum" class="kb-note"></p><div class="kb-list"><ul id="kb-gx-list"></ul></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="kb-view" data-view="regimes" hidden>
+      <div class="kb-h"><h1>Режимы контрагентов</h1><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4/edit?gid=770012#gid=770012" target="_blank" rel="noopener">Открыть таблицу ↗</a></div>
+      <div class="kb-view" data-draw="regimes">
+        <section class="kb-card"><h2>Главное<small>Кто сменил налоговый режим в этом году</small></h2><div id="kb-rg-tiles" class="kb-grid"></div></section>
+        <div class="kb-two">
+          <section class="kb-card"><h2>Когда меняли режим<small>Число контрагентов по месяцам</small></h2><div id="kb-rg-months" class="kb-cols"></div></section>
+          <section class="kb-card"><h2>Нет справки о режиме<small>Лист «Без справок»</small></h2><div class="kb-list"><ul id="kb-rg-none"></ul></div></section>
+        </div>
+        <section class="kb-card"><h2>Кто сменил режим<small>Сначала последние изменения</small></h2>
+          <div class="kb-co-tools"><input id="kb-rg-q" type="search" placeholder="Контрагент" aria-label="Поиск контрагента" autocomplete="off"><select id="kb-rg-co" class="kb-btn" aria-label="Наша компания"></select><div id="kb-rg-filters" class="kb-co-tools"></div></div>
+          <div class="kb-list"><ul id="kb-rg-list"></ul></div>
+        </section>
+      </div>
+    </section>
+
     <section class="kb-view" data-view="companies" hidden>
       <div class="kb-h"><h1>Компании</h1><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></div>
       <section class="kb-card"><h2>Сроки<small>ЭЦП и лицензии. У талонов и ISO в таблице записана дата выдачи, поэтому срок по ним не считается</small></h2><div id="kb-co-terms" class="kb-view"></div></section>
@@ -818,13 +857,14 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=2"></script>
-<script src="runtime.js?v=10"></script>
-<script src="links.js?v=1"></script>
+<script src="access.js?v=3"></script>
+<script src="runtime.js?v=11"></script>
+<script src="links.js?v=2"></script>
 <script src="app.js?v=6"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=2"></script>
+<script src="extra.js?v=1"></script>
 <script src="pulse.js?v=3"></script>
 </body>
 </html>

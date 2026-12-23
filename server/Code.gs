@@ -37,7 +37,11 @@ const SOURCES = {
   ahoAssets: {type: 'values', id: '1Q0Bi2lIIf3n43mdZSMnH5yE8sjLPi9Feaw_XfvhZxP4', range: "'свод ОС'!A1:G2000"},
   ahoCar: {type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"},
   // Компании
-  coInfo: {type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"}
+  coInfo: {type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"},
+  // GravIX и режимы контрагентов. Колонку «БИН / ИИН» не запрашиваем.
+  gravix: {type: 'batch', id: '1Eftp6mCopwpq5tQCWKKgaY9yns9_AypDRmQ-BNT4H8o', ranges: ["'Итог'!A1:J100", "'Долг по договорам'!A1:H300"]},
+  regimes: {type: 'batch', id: '1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4',
+    ranges: ["'Контрагенты, сменившие режим'!A1:A1000", "'Контрагенты, сменившие режим'!C1:H1000", "'Без справок'!A1:A1000", "'Без справок'!C1:C1000"]}
 };
 
 // Какое право открывает какую таблицу.
@@ -47,7 +51,7 @@ const NEED = {
   hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
   accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
   ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'],
-  coInfo: ['companies']
+  coInfo: ['companies'], gravix: ['gravix'], regimes: ['regimes']
 };
 const RIGHTS = [...new Set(Object.values(NEED).flat().concat('tables'))];
 // Права отделов, пока владелец их не поменял.

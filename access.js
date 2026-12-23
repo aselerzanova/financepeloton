@@ -2,7 +2,7 @@
 // Здесь права только убирают лишнее с экрана. Сами данные закрывает сервер: server/Code.gs.
 (function () {
   const RIGHTS = [
-    {group: 'Финансы', items: [['money', 'Деньги и займы'], ['pay', 'Оплаты'], ['uo', 'Управленка и прибыль'], ['debt', 'Дебиторка, кредиторка, ДДС'], ['companies', 'Компании'], ['tables', 'Рабочие таблицы']]},
+    {group: 'Финансы', items: [['money', 'Деньги и займы'], ['pay', 'Оплаты'], ['uo', 'Управленка и прибыль'], ['debt', 'Дебиторка, кредиторка, ДДС'], ['gravix', 'GravIX'], ['regimes', 'Режимы контрагентов'], ['companies', 'Компании'], ['tables', 'Рабочие таблицы']]},
     {group: 'Кадры и HR', items: [['hr-people', 'Сотрудники'], ['hr-pay', 'Фонд оплаты труда'], ['hr-leave', 'Отпуска'], ['hr-left', 'Увольнения'], ['hr-trips', 'Командировки']]},
     {group: 'Бухгалтерия', items: [['acc-pay', 'Платежи отдела'], ['acc-kpn', 'КПН 2026'], ['acc-esf', 'ЭСФ'], ['acc-docs', 'Нехватка документов'], ['acc-notes', 'Уведомления'], ['acc-tasks', 'Список дел'], ['acc-errors', 'Замечания']]},
     {group: 'АХО', items: [['aho-rent', 'Аренда'], ['aho-pay', 'Платежи АХО'], ['aho-assets', 'Основные средства'], ['aho-car', 'Служебное авто']]}
@@ -12,8 +12,8 @@
   const NEED = {cash: ['money', 'debt'], loans: ['money'], gk: ['money'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
     hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
     accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
-    ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'], coInfo: ['companies']};
-  const SENSITIVE = ['money', 'companies', 'uo', 'debt', 'acc-kpn', 'hr-pay'];
+    ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'], coInfo: ['companies'], gravix: ['gravix'], regimes: ['regimes']};
+  const SENSITIVE = ['money', 'gravix', 'companies', 'uo', 'debt', 'acc-kpn', 'hr-pay'];
   const $ = (id) => document.getElementById(id);
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
