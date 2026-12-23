@@ -6,5 +6,8 @@ window.KB_CONFIG = {
   // Кому можно открывать кабинет. Почты Google-аккаунтов, по одной в кавычках.
   allowedEmails: [
     'aselerzanova769@gmail.com'
-  ]
+  ],
+
+  // Адрес сервера доступа (Apps Script, server/Code.gs). Пока пусто, вход по логину и паролю выключен.
+  accessUrl: ''
 };

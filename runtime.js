@@ -62,7 +62,25 @@
     }
     return r.json();
   };
-  const fetchSource = (s) => {
+  // ---- сотрудник с логином и паролем: данные отдаёт сервер доступа (server/Code.gs) ----
+  let session = null, rights = null, running = 0;
+  const queue = [];
+  const call = async (body) => {
+    const url = (window.KB_CONFIG || {}).accessUrl;
+    if (!url) throw new Error('сервер доступа ещё не подключён');
+    let r;
+    try { r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)}).then((x) => x.json()); }
+    catch (e) { throw new Error('сервер доступа не отвечает'); }
+    if (!r.ok) { const e = new Error(r.error); e.code = r.code; throw e; }
+    return r.data;
+  };
+  // Не больше пяти запросов сразу: у Apps Script есть предел одновременных запусков.
+  const slot = async (fn) => {
+    if (running >= 5) await new Promise((ok) => queue.push(ok)); else running += 1;
+    try { return await fn(); } finally { const next = queue.shift(); if (next) next(); else running -= 1; }
+  };
+  const fetchSource = (s, name) => {
+    if (session) return slot(() => call({action: 'data', session, source: name}));
     const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + s.id;
     if (s.type === 'values') return api(base + '/values/' + encodeURIComponent(s.range));
     if (s.type === 'batch') return api(base + '/values:batchGet?' + s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&')).then((a) => (a.valueRanges || []).map((x) => x.values || []));
@@ -95,28 +113,36 @@
     const btn = document.getElementById('kb-refresh');
     btn.disabled = true;
     // При обновлении старые цифры остаются на экране, пока не придут новые.
-    for (const k of Object.keys(loaders)) if (state[k].status !== 'ok') state[k] = {status: 'loading'};
+    const names = Object.keys(loaders).filter((k) => !session || window.kbAccess.sources(rights).includes(k));
+    for (const k of Object.keys(loaders)) {
+      if (!names.includes(k)) state[k] = {status: 'error', data: []};
+      else if (state[k].status !== 'ok') state[k] = {status: 'loading'};
+    }
     runCalcs(); render();
     const alertBox = document.getElementById('kb-alert');
     alertBox.hidden = true;
     document.getElementById('kb-status').textContent = 'Загружаю…';
     document.getElementById('kb-status').className = '';
     const errs = [];
-    await Promise.all(Object.entries(loaders).map(async ([name, def]) => {
+    let ended = false;
+    await Promise.all(names.map(async (name) => {
+      const def = loaders[name];
       try {
-        const answer = await fetchSource(SOURCES[name]);
+        const answer = await fetchSource(SOURCES[name], name);
         const out = def.fn({answer});
         state[name] = {status: 'ok', data: out.rows || out};
       } catch (e) {
         console.error(name, e);
+        if (e.code === 'session') ended = true;
         errs.push((SOURCES[name].title || name) + ': ' + e.message);
         state[name] = {status: 'error', data: []};
       }
       runCalcs(); render();
     }));
+    if (ended) { btn.disabled = false; busy = false; leave('Вход закончился, войдите ещё раз.'); return; }
     const st = document.getElementById('kb-status');
     const time = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
-    st.textContent = errs.length ? 'Не загрузилось: ' + errs.length + ' из ' + Object.keys(loaders).length : 'Обновлено ' + time;
+    st.textContent = errs.length ? 'Не загрузилось: ' + errs.length + ' из ' + names.length : 'Обновлено ' + time;
     st.className = errs.length ? 'kb-err' : 'kb-ok';
     alertBox.hidden = !errs.length;
     alertBox.textContent = errs.length ? 'Не загрузилось: ' + errs.join('; ') : '';
@@ -161,6 +187,7 @@
           }
           try { localStorage.setItem('kb_hint', email); } catch (e) {}
           document.getElementById('kb-user').textContent = email;
+          session = null; rights = null; window.kbAccess.apply(null, true);
           gate.hidden = true; app.hidden = false;
           loadAll();
         } catch (e) { msg.textContent = 'Ошибка входа: ' + e.message; }
@@ -176,8 +203,44 @@
     if (client) client.requestAccessToken(opt);
   };
   document.getElementById('kb-login').addEventListener('click', signIn);
+  // Вход сотрудника по логину и паролю.
+  const staff = document.getElementById('kb-staff');
+  staff.hidden = !cfg.accessUrl;
+  const enter = (s, me) => {
+    session = s; rights = me.rights; token = null;
+    document.getElementById('kb-user').textContent = me.name;
+    window.kbAccess.apply(rights, false);
+    gate.hidden = true; app.hidden = false; msg.textContent = '';
+    loadAll();
+  };
+  const leave = (text) => {
+    try { sessionStorage.removeItem('kb_tok'); sessionStorage.removeItem('kb_ses'); } catch (e) {}
+    token = null; session = null; rights = null;
+    // Чужие цифры не должны остаться на экране для следующего вошедшего.
+    for (const k of Object.keys(state)) state[k] = {status: 'loading'};
+    render();
+    app.hidden = true; gate.hidden = false; msg.textContent = text || '';
+  };
+  staff.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const b = staff.querySelector('button'); b.disabled = true; msg.textContent = '';
+    try {
+      const me = await call({action: 'login', login: staff.login.value, password: staff.password.value});
+      staff.password.value = '';
+      try { sessionStorage.setItem('kb_ses', me.session); } catch (e) {}
+      enter(me.session, me);
+    } catch (e) { msg.textContent = e.message; }
+    b.disabled = false;
+  });
+  // Команды раздела «Доступ»: владелец подтверждает себя своим входом Google.
+  window.kbServer = (action, data) => {
+    if (!token || tokenExp < Date.now()) return Promise.reject(new Error('Вход Google закончился. Нажмите «Обновить» и повторите.'));
+    return call({...data, action, gtoken: token});
+  };
   // Если вход был недавно в этой вкладке, открываем кабинет без окон Google.
   window.addEventListener('load', () => { try {
+    const ses = sessionStorage.getItem('kb_ses');
+    if (ses && cfg.accessUrl) { call({action: 'me', session: ses}).then((me) => enter(ses, me)).catch(() => leave('')); return; }
     const saved = JSON.parse(sessionStorage.getItem('kb_tok') || 'null');
     if (saved && saved.exp > Date.now()) {
       token = saved.t; tokenExp = saved.exp;
@@ -185,18 +248,18 @@
         const email = String(me.email || '').toLowerCase();
         if (!allowed.includes(email)) { token = null; return; }
         document.getElementById('kb-user').textContent = email;
+        window.kbAccess.apply(null, true);
         gate.hidden = true; app.hidden = false; loadAll();
       }).catch(() => { token = null; });
     }
   } catch (e) {} });
   document.getElementById('kb-refresh').addEventListener('click', () => {
     // Вход Google действует около часа. Если он истёк, сначала продлеваем, затем загружаем.
-    if (token && tokenExp > Date.now()) loadAll(); else signIn();
+    if (session || (token && tokenExp > Date.now())) loadAll(); else signIn();
   });
   document.getElementById('kb-logout').addEventListener('click', () => {
     // Разрешение не отзываем, чтобы в следующий раз не проходить все окна заново.
-    try { sessionStorage.removeItem('kb_tok'); } catch (e) {}
-    needConsent = true;
-    token = null; app.hidden = true; gate.hidden = false; msg.textContent = '';
+    if (session) call({action: 'logout', session}).catch(() => {}); else needConsent = true;
+    leave('');
   });
 })();

@@ -184,8 +184,8 @@
   dash.calc('otherRecv', {
     title: 'Прочая дебиторка',
     description: 'Авансы поставщикам (Дт 1710 из КТ/ДТ), отдельно стройка GravIX и здание ERDA Holding, и группы таблицы ГК, кроме внутригрупповых, без закрашенных строк; последняя строка — итог.',
-    inputs: ['suppliers', 'gk'],
-    fn: (suppliers, gk) => {
+    inputs: ['gk'],
+    fn: (gk) => {
       const groups = ['Внутренние инвестиции', 'Внешние инвестиции акционера', 'Затраты по проектам', 'Проблемные проекты', 'Компании компаньон', 'Финансовая помощь'];
       const rows = [];
       groups.forEach((g, i) => rows.push({n: i + 3, label: g, note: 'ГК', amount: gk.filter((r) => r.group === g && !r.excluded).reduce((a, r) => a + r.amount, 0)}));
