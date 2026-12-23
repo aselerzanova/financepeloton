@@ -28,7 +28,11 @@
     const r = await fetch(url, {headers: {Authorization: 'Bearer ' + token}});
     if (!r.ok) {
       const t = await r.text();
-      throw new Error(r.status === 403 ? 'нет доступа к таблице' : r.status + ' ' + t.slice(0, 120));
+      let why = '';
+      try { why = (JSON.parse(t).error || {}).message || ''; } catch (e) {}
+      if (r.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(t)) throw new Error('в Google Cloud не включён Google Sheets API для этого входа');
+      if (r.status === 403 && /insufficient|scope/i.test(t)) throw new Error('при входе не дано разрешение на просмотр таблиц');
+      throw new Error(r.status === 403 ? 'нет доступа к таблице' + (why ? ' (' + why.slice(0, 90) + ')' : '') : r.status + ' ' + t.slice(0, 120));
     }
     return r.json();
   };
@@ -83,7 +87,7 @@
   const allowed = (cfg.allowedEmails || []).map((x) => String(x).trim().toLowerCase());
   const gate = document.getElementById('kb-gate'), app = document.getElementById('kb-app'), msg = document.getElementById('kb-gate-msg');
 
-  let client;
+  let client, needConsent = false;
   window.kbStart = () => {
     if (!window.google || !google.accounts) { msg.textContent = 'Не загрузился вход Google. Обновите страницу.'; return; }
     client = google.accounts.oauth2.initTokenClient({
@@ -91,6 +95,11 @@
       scope: 'https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/userinfo.email',
       callback: async (resp) => {
         if (resp.error) { msg.textContent = 'Вход не выполнен: ' + resp.error; return; }
+        if (!google.accounts.oauth2.hasGrantedAllScopes(resp, 'https://www.googleapis.com/auth/spreadsheets.readonly')) {
+          needConsent = true;
+          msg.textContent = 'Google не дал доступ к таблицам. Нажмите «Войти» ещё раз и в окне Google поставьте галочку «Просмотр таблиц Google».';
+          return;
+        }
         token = resp.access_token;
         try { sessionStorage.setItem('kb_tok', JSON.stringify({t: token, exp: Date.now() + ((resp.expires_in || 3600) - 60) * 1000})); } catch (e) {}
         try {
@@ -115,7 +124,9 @@
     if (!client) window.kbStart();
     let hint = '';
     try { hint = localStorage.getItem('kb_hint') || ''; } catch (e) {}
-    if (client) client.requestAccessToken(hint ? {prompt: '', login_hint: hint} : {prompt: ''});
+    const opt = {prompt: needConsent ? 'consent' : ''};
+    if (hint) opt.login_hint = hint;
+    if (client) client.requestAccessToken(opt);
   });
   // Если вход был недавно в этой вкладке, открываем кабинет без окон Google.
   window.addEventListener('load', () => { try {
@@ -134,6 +145,7 @@
   document.getElementById('kb-logout').addEventListener('click', () => {
     // Разрешение не отзываем, чтобы в следующий раз не проходить все окна заново.
     try { sessionStorage.removeItem('kb_tok'); } catch (e) {}
+    needConsent = true;
     token = null; app.hidden = true; gate.hidden = false; msg.textContent = '';
   });
 })();
