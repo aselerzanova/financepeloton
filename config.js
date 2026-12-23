@@ -8,6 +8,6 @@ window.KB_CONFIG = {
     'aselerzanova769@gmail.com'
   ],
 
-  // Адрес сервера доступа (Apps Script, server/Code.gs). Пока пусто, вход сотрудников по почте выключен.
-  accessUrl: ''
+  // Адрес сервера доступа (Apps Script, server/Code.gs). Не секрет: без кода из письма сервер данные не отдаёт.
+  accessUrl: 'https://script.google.com/macros/s/AKfycbwo-CufX4CSBAG366xDHShSVgRUikQRIuQJjdPZbsPHTLytbjdbf2FhGkeWG-7SSVU5/exec'
 };
