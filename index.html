@@ -274,9 +274,6 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 .kb-line{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .kb-f{display:grid;gap:4px;flex:1 1 170px;min-width:0;font-size:13px;color:var(--muted)}
 .kb-f.wide{flex-grow:2;flex-basis:240px}
-.kb-pass{display:flex;gap:6px}
-.kb-acc-card{display:grid;gap:10px;justify-items:start;background:#e3f1e8;border-radius:12px;padding:14px}
-.kb-acc-card pre{margin:0;font:14px/1.5 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere}
 .kb-row{border-top:1px solid var(--line)}
 .kb-row:first-child{border-top:0}
 .kb-row summary{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;padding:12px 8px;cursor:pointer;border-radius:8px}
@@ -408,20 +405,21 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 @media print{body.kb-printing{background:#fff}body.kb-printing>*{display:none!important}body.kb-printing>#kb-print{display:block!important}#kb-print h1{font-size:22px;margin-bottom:12px}#kb-print .kb-co-b{padding:10px 12px;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.kb-co{transition:none}}
 </style>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.kbStart && window.kbStart()"></script>
 </head>
 <body>
 <section id="kb-gate">
   <span class="kb-logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg></span>
   <h1>Финансовый кабинет</h1>
-  <p>Войдите рабочим Google-аккаунтом, у которого есть доступ к таблицам.</p>
+  <p>Руководителю: вход через Google.</p>
   <button id="kb-login" class="kb-btn main" type="button">Войти через Google</button>
   <form id="kb-staff" hidden>
-    <p>или по логину и паролю</p>
-    <label><span>Логин</span><input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-    <label><span>Пароль</span><input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="kb-btn" type="submit">Войти</button>
+    <p>Сотрудникам: вход по почте</p>
+    <label>Почта<input name="login" type="email" autocomplete="email" required></label>
+    <label id="kb-code-row" hidden>Код из письма<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\s*[0-9]{3}\s?[0-9]{3}\s*" title="6 цифр" maxlength="9"></label>
+    <button class="kb-btn" type="submit">Получить код</button>
+    <button id="kb-code-again" class="kb-btn" type="button" hidden>Другая почта или новый код</button>
   </form>
   <p id="kb-gate-msg" role="alert"></p>
 </section>
@@ -504,10 +502,10 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     </section>
 
     <section class="kb-view" data-view="access" hidden>
-      <div><h1>Доступ</h1><p class="kb-note">Кто заходит в кабинет и что видит. Логин и пароль, без почты.</p></div>
+      <div><h1>Доступ</h1><p class="kb-note">Кто заходит в кабинет и что видит. Вход по почте с кодом, без паролей.</p></div>
       <p id="kb-acc-msg" class="kb-cover" role="status" hidden></p>
       <section id="kb-acc-setup" class="kb-card">
-        <h2>Подключите сервер доступа<small>Один раз, около 5 минут. До этого выдавать логины нельзя.</small></h2>
+        <h2>Подключите сервер доступа<small>Один раз, около 5 минут. До этого открыть доступ сотрудникам нельзя.</small></h2>
         <ol class="kb-steps">
           <li><button id="kb-code-copy" class="kb-btn" type="button">Скопировать код сервера</button></li>
           <li>Откройте <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">новый проект Apps Script ↗</a> под своей почтой, удалите всё в редакторе, вставьте код и сохраните.</li>
@@ -517,15 +515,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         </ol>
       </section>
       <section class="kb-card">
-        <h2>Выдать доступ<small>Начните вводить ФИО: кабинет подскажет сотрудников из кадровой таблицы, подставит логин и отдел</small></h2>
+        <h2>Выдать доступ<small>Укажите ФИО, почту и отдел. Сотруднику сразу уйдёт письмо со ссылкой на кабинет. ФИО и отдел кабинет подскажет из кадровой таблицы.</small></h2>
         <form id="kb-acc-form" class="kb-line" autocomplete="off">
           <label class="kb-f wide"><span>ФИО</span><input name="name" list="kb-people" placeholder="Фамилия Имя Отчество" required></label><datalist id="kb-people"></datalist>
-          <label class="kb-f"><span>Логин</span><input name="login" placeholder="фамилия.имя" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9][A-Za-z0-9.]{2,39}" title="Латиница, цифры и точка, от 3 символов" required></label>
-          <label class="kb-f"><span>Пароль</span><span class="kb-pass"><input name="password" minlength="8" spellcheck="false" required><button id="kb-pass-new" class="kb-btn" type="button" aria-label="Новый пароль">↻</button></span></label>
+          <label class="kb-f"><span>Почта</span><input name="login" type="email" placeholder="name@gmail.com" autocapitalize="none" spellcheck="false" required></label>
           <label class="kb-f"><span>Отдел</span><select name="dept"></select></label>
-          <button class="kb-btn main" type="submit">Создать</button>
+          <button class="kb-btn main" type="submit">Открыть доступ и отправить письмо</button>
         </form>
-        <div id="kb-acc-card" class="kb-acc-card" hidden></div>
       </section>
       <section class="kb-card">
         <h2>Права отделов<small>Действуют сразу на всех сотрудников отдела, у кого нет своего набора. Точкой • отмечены чувствительные данные: прибыль, деньги, долги, налоги, зарплаты.</small></h2>
@@ -864,8 +860,8 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=4"></script>
-<script src="runtime.js?v=12"></script>
+<script src="access.js?v=5"></script>
+<script src="runtime.js?v=13"></script>
 <script src="links.js?v=2"></script>
 <script src="app.js?v=6"></script>
 <script src="depts.js?v=2"></script>

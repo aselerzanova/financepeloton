@@ -72,7 +72,7 @@
     }
     return r.json();
   };
-  // ---- сотрудник с логином и паролем: данные отдаёт сервер доступа (server/Code.gs) ----
+  // ---- сотрудник: данные отдаёт сервер доступа (server/Code.gs) ----
   let session = null, rights = null, running = 0;
   const queue = [];
   const call = async (body) => {
@@ -213,7 +213,7 @@
     if (client) client.requestAccessToken(opt);
   };
   document.getElementById('kb-login').addEventListener('click', signIn);
-  // Вход сотрудника по логину и паролю.
+  // Вход сотрудника: почта, затем код из письма.
   const staff = document.getElementById('kb-staff');
   staff.hidden = !cfg.accessUrl;
   const enter = (s, me) => {
@@ -231,16 +231,27 @@
     render();
     app.hidden = true; gate.hidden = false; msg.textContent = text || '';
   };
+  const codeRow = document.getElementById('kb-code-row'), again = document.getElementById('kb-code-again'), go = staff.querySelector('[type=submit]');
+  const step = (two) => { staff.querySelector('p').textContent = 'Сотрудникам: вход по почте'; codeRow.hidden = again.hidden = !two; staff.code.required = two; staff.login.readOnly = two; staff.code.value = ''; go.textContent = two ? 'Войти' : 'Получить код'; (two ? staff.code : staff.login).focus(); };
+  try { staff.login.value = localStorage.getItem('kb_mail') || ''; } catch (e) {}
+  again.addEventListener('click', () => { msg.textContent = ''; step(false); });
   staff.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const b = staff.querySelector('button'); b.disabled = true; msg.textContent = '';
+    go.disabled = true; msg.textContent = '';
+    const login = staff.login.value.trim();
     try {
-      const me = await call({action: 'login', login: staff.login.value, password: staff.password.value});
-      staff.password.value = '';
-      try { sessionStorage.setItem('kb_ses', me.session); } catch (e) {}
-      enter(me.session, me);
+      if (codeRow.hidden) {
+        await call({action: 'code', login});
+        try { localStorage.setItem('kb_mail', login); } catch (e) {}
+        step(true);
+        staff.querySelector('p').textContent = 'Если эта почта есть в списке, код уже отправлен. Проверьте входящие и «Спам».';
+      } else {
+        const me = await call({action: 'login', login, code: staff.code.value});
+        try { sessionStorage.setItem('kb_ses', me.session); } catch (e) {}
+        enter(me.session, me); step(false);
+      }
     } catch (e) { msg.textContent = e.message; }
-    b.disabled = false;
+    go.disabled = false;
   });
   // Команды раздела «Доступ»: владелец подтверждает себя своим входом Google.
   window.kbServer = (action, data) => {

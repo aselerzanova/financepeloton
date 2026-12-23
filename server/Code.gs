@@ -1,8 +1,9 @@
 // Сервер доступа к финансовому кабинету (Google Apps Script).
-// Запускается от имени владельца, проверяет логин и пароль и отдаёт сотруднику только разрешённые ему данные.
-// Таблицы только читает. Паролей и цифр в этом файле нет: пользователи хранятся в свойствах скрипта, пароли — только в виде хеша.
+// Запускается от имени владельца: пускает сотрудника по коду из письма и отдаёт только разрешённые ему данные.
+// Таблицы только читает. Паролей, почт сотрудников и цифр в этом файле нет: список доступов хранится в свойствах скрипта.
 const OWNER = 'aselerzanova769@gmail.com';
 const CLIENT_ID = '884196121285-8olm2f335hpss7j76epcaruih8bokfdd.apps.googleusercontent.com';
+const SITE = 'https://aselerzanova.github.io/financepeloton/';
 
 // Список таблиц должен совпадать со списком в runtime.js.
 const SOURCES = {
@@ -81,12 +82,13 @@ function pepper() {
   if (!p) { p = random(); props().setProperty('pepper', p); }
   return p;
 }
-function hash(password, salt) {
-  const key = pepper();
-  let h = salt + ':' + password;
-  for (let i = 0; i < 300; i++) h = b64(Utilities.computeHmacSha256Signature(h, key, Utilities.Charset.UTF_8));
-  return h;
-}
+const hash = (code, mail) => b64(Utilities.computeHmacSha256Signature(mail + ':' + code, pepper(), Utilities.Charset.UTF_8));
+const mailOf = (x) => String(x || '').trim().toLowerCase().slice(0, 100);
+// Счётчик попыток. Возвращает, сколько их было до этой.
+const count = (key, seconds) => { const n = Number(cache().get(key) || 0); cache().put(key, String(n + 1), seconds); return n; };
+const send = (to, subject, body) => {
+  try { MailApp.sendEmail({to, subject, body, name: 'Финансовый кабинет'}); return true; } catch (e) { console.error(e); return false; }
+};
 const sessionKey = (s) => 's:' + b64(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
 
 function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает'}); }
@@ -113,13 +115,12 @@ function session(q) {
   if (!u || u.off || u.ver !== s.ver) fail('Вход закончился, войдите ещё раз', 'session');
   return {login: s.login, user: u, rights: rightsOf(u)};
 }
-const locked = (fn) => (q) => {
-  owner(q);
+const alone = (fn) => {
   const l = LockService.getScriptLock();
   l.waitLock(10000);
-  try { fn(q); } finally { l.releaseLock(); }
-  return list();
+  try { return fn(); } finally { l.releaseLock(); }
 };
+const locked = (fn) => (q) => { owner(q); const extra = alone(() => fn(q)); return {...list(), ...extra}; };
 function list() {
   const all = props().getProperties(), users = [], depts = {};
   for (const k of Object.keys(all)) if (k.startsWith('u:')) {
@@ -127,27 +128,37 @@ function list() {
     users.push({login: k.slice(2), name: u.name, dept: u.dept, rights: u.rights, off: !!u.off, last: all['last:' + k.slice(2)] || ''});
   }
   for (const d of Object.keys(DEPTS)) depts[d] = deptRights(d);
-  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts};
+  return {users: users.sort((a, b) => a.name < b.name ? -1 : 1), depts, sheets: typeof Sheets !== 'undefined'};
 }
-const goodPassword = (p) => { if (String(p || '').length < 8) fail('Пароль должен быть не короче 8 символов'); return String(p); };
-const setPassword = (u, p) => { u.salt = random(); u.hash = hash(goodPassword(p), u.salt); u.ver = random(); };
-const user = (q) => read('u:' + String(q.login || '').toLowerCase()) || fail('Такого логина нет');
+const user = (q) => read('u:' + mailOf(q.login)) || fail('Такой почты нет в списке');
 
 const ACTIONS = {
-  login: (q) => {
-    const login = String(q.login || '').trim().toLowerCase().slice(0, 40), tries = 't:' + login;
-    const n = Number(cache().get(tries) || 0);
-    if (n >= 5) fail('Слишком много попыток. Подождите 15 минут.', 'wait');
-    const u = read('u:' + login);
-    const same = hash(String(q.password || '').slice(0, 100), u ? u.salt : 'нет') === (u ? u.hash : '');
-    if (!u || !same) { cache().put(tries, String(n + 1), 900); fail('Неверный логин или пароль', 'login'); }
-    if (u.off) fail('Доступ закрыт', 'login');
-    cache().remove(tries);
+  // Письмо с кодом. Ответ одинаковый для любой почты, чтобы по нему нельзя было узнать, кто есть в списке.
+  code: (q) => alone(() => {
+    const mail = mailOf(q.login), u = read('u:' + mail);
+    if (count('m:' + mail, 900) >= 3) fail('Код уже запрашивали несколько раз. Подождите 15 минут.', 'wait');
+    if (!u || u.off) return true;
+    const code = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000).padStart(6, '0');
+    cache().put('c:' + mail, JSON.stringify({h: hash(code, mail), n: 0}), 600);
+    if (!send(mail, 'Код для входа: ' + code, 'Код для входа в финансовый кабинет: ' + code + '\n\nДействует 10 минут. Никому его не сообщайте. Если вы не входили, ничего делать не нужно.')) fail('Письмо не отправилось. Сообщите руководителю.', 'mail');
+    return true;
+  }),
+  login: (q) => alone(() => {
+    const mail = mailOf(q.login), u = read('u:' + mail), c = JSON.parse(cache().get('c:' + mail) || 'null');
+    if (Number(cache().get('f:' + mail) || 0) >= 20) fail('Слишком много неверных кодов. Попробуйте через 6 часов.', 'wait');
+    if (!c || !u || u.off) fail('Код неверный или устарел. Запросите новый.', 'login');
+    if (hash(String(q.code || '').replace(/\D/g, '').slice(0, 6), mail) !== c.h) {
+      count('f:' + mail, 21600);
+      // После пяти ошибок код сгорает.
+      if (++c.n >= 5) cache().remove('c:' + mail); else cache().put('c:' + mail, JSON.stringify(c), 600);
+      fail('Код неверный или устарел. Запросите новый.', 'login');
+    }
+    for (const k of ['c:', 'f:', 'm:']) cache().remove(k + mail);
     const s = random();
-    cache().put(sessionKey(s), JSON.stringify({login, ver: u.ver}), 21600);
-    props().setProperty('last:' + login, new Date().toISOString());
+    cache().put(sessionKey(s), JSON.stringify({login: mail, ver: u.ver}), 21600);
+    props().setProperty('last:' + mail, new Date().toISOString());
     return {session: s, name: u.name, rights: rightsOf(u)};
-  },
+  }),
   me: (q) => { const s = session(q); return {name: s.user.name, rights: s.rights}; },
   logout: (q) => { cache().remove(sessionKey(q.session)); return true; },
   data: (q) => {
@@ -157,29 +168,28 @@ const ACTIONS = {
   },
   list: (q) => { owner(q); return list(); },
   create: locked((q) => {
-    const login = String(q.login || '').trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9.]{2,39}$/.test(login)) fail('Логин: латиница, цифры и точка, от 3 символов');
-    if (read('u:' + login)) fail('Логин ' + login + ' уже занят');
+    const mail = mailOf(q.login);
+    if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(mail)) fail('Проверьте почту: ' + mail);
+    if (read('u:' + mail)) fail('У почты ' + mail + ' уже есть доступ');
     if (!String(q.name || '').trim()) fail('Укажите ФИО');
     if (!DEPTS[q.dept]) fail('Выберите отдел');
-    const u = {name: String(q.name).trim().slice(0, 120), dept: q.dept, rights: null, off: false};
-    setPassword(u, q.password);
-    write('u:' + login, u);
+    write('u:' + mail, {name: String(q.name).trim().slice(0, 120), dept: q.dept, rights: null, off: false, ver: random()});
+    return {mailed: send(mail, 'Вам открыт финансовый кабинет', 'Вам открыт доступ в финансовый кабинет: ' + SITE + '\n\nВведите там эту почту, нажмите «Получить код» и впишите код из письма. Пароль не нужен.')};
   }),
   update: locked((q) => {
     const u = user(q);
     if (q.name !== undefined && String(q.name).trim()) u.name = String(q.name).trim().slice(0, 120);
     if (q.dept !== undefined && DEPTS[q.dept]) u.dept = q.dept;
     if (q.rights !== undefined) u.rights = q.rights === null ? null : clean(q.rights);
-    if (q.off !== undefined) u.off = !!q.off;
-    if (q.password !== undefined) setPassword(u, q.password);
-    write('u:' + String(q.login).toLowerCase(), u);
+    if (q.off !== undefined) { u.off = !!q.off; u.ver = random(); }
+    write('u:' + mailOf(q.login), u);
   }),
-  remove: locked((q) => { user(q); const l = String(q.login).toLowerCase(); props().deleteProperty('u:' + l); props().deleteProperty('last:' + l); }),
+  remove: locked((q) => { user(q); const l = mailOf(q.login); props().deleteProperty('u:' + l); props().deleteProperty('last:' + l); }),
   dept: locked((q) => { if (!DEPTS[q.dept]) fail('Нет такого отдела'); write('d:' + q.dept, clean(q.rights)); })
 };
 
 function load(s) {
+  if (typeof Sheets === 'undefined') fail('В проекте Apps Script не добавлен сервис Google Sheets API', 'setup');
   if (s.type === 'values') return Sheets.Spreadsheets.Values.get(s.id, s.range);
   if (s.type === 'batch') return (Sheets.Spreadsheets.Values.batchGet(s.id, {ranges: s.ranges}).valueRanges || []).map((x) => x.values || []);
   return Sheets.Spreadsheets.get(s.id, {ranges: s.ranges, includeGridData: true, fields: s.fields});
