@@ -42,6 +42,7 @@
     loader: (name, def) => { loaders[name] = def; state[name] = {status: 'loading'}; },
     calc: (name, def) => { calcs[name] = def; state[name] = {status: 'loading'}; },
     draw: (name, fn) => { draws[name] = fn; },
+    id: (name) => SOURCES[name].id,
     data: (name) => state[name] || {status: 'error', data: []}
   };
 

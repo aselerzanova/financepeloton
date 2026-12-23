@@ -26,7 +26,10 @@
   };
   document.addEventListener('pointermove', showTip); document.addEventListener('pointerdown', showTip);
   document.addEventListener('scroll', () => { tip.hidden = true; }, true);
-  const hot = (e, text, i) => { e.dataset.tip = text; e.classList.add('hot'); e.style.setProperty('--i', i || 0); return e; };
+  const hot = (e, text, i, url) => {
+    e.dataset.tip = text + (url ? '\nНажмите, чтобы открыть в таблице' : '');
+    if (url) { e.setAttribute('href', url); e.setAttribute('target', '_blank'); e.setAttribute('rel', 'noopener'); e.setAttribute('tabindex', '-1'); }
+    e.classList.add('hot'); e.style.setProperty('--i', i || 0); return e; };
 
   const S = {};
   // Каждый человечек — сотрудник, который не уволен.
@@ -39,7 +42,8 @@
       const check = /^проверить/i.test(p.status);
       const s = svg('svg', {viewBox: '0 0 20 30'}, svg('circle', {cx: 10, cy: 7, r: 5}), svg('path', {d: 'M2 29v-7a8 8 0 0 1 16 0v7z'}));
       s.style.fill = check ? AMBER : GREEN;
-      box.append(hot(s, p.name + '\n' + p.where + (check ? '\n' + p.status : p.job ? '\n' + p.job : ''), Math.min(i, 60)));
+      const a = make('a'); a.append(s);
+      box.append(hot(a, p.name + '\n' + p.where + (check ? '\n' + p.status : p.job ? '\n' + p.job : ''), Math.min(i, 60), kbLink.row('hrBook', p.at)));
     });
     const check = list.filter((p) => /^проверить/i.test(p.status)).length;
     return scene('Сотрудников: ' + list.length + ', проверить статус: ' + check, box, [[GREEN, 'работает'], ...(check ? [[AMBER, 'проверить статус']] : [])]);
@@ -53,8 +57,8 @@
       const s = svg('svg', {viewBox: '0 0 60 52'}, svg('path', {d: 'M4 10a4 4 0 0 1 4-4h14l5 6h25a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z', fill: '#dfe9e3'}),
         svg('rect', {x: 7, y: 45 - h, width: 46, height: Math.max(h, 0), rx: 2, fill: GREEN, class: 'fill'}),
         svg('path', {d: 'M4 10a4 4 0 0 1 4-4h14l5 6h25a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z', fill: 'none', stroke: pct < 80 ? AMBER : '#a9c6b7', 'stroke-width': 1.8}));
-      const c = make('div'); c.append(s, make('b', '', pct + '%'), make('small', '', r.name));
-      box.append(hot(c, r.name + '\nСобрано ' + (r.all - r.left) + ' из ' + r.all + (r.left ? '\nНе хватает ' + r.left + ' шт. на ' + money(r.amount) : ''), i));
+      const c = make('a'); c.append(s, make('b', '', pct + '%'), make('small', '', r.name));
+      box.append(hot(c, r.name + '\nСобрано ' + (r.all - r.left) + ' из ' + r.all + (r.left ? '\nНе хватает ' + r.left + ' шт. на ' + money(r.amount) : ''), i, kbLink.docs(r)));
     });
     return scene('Сбор документов по компаниям', box, [[GREEN, 'собрано'], ['#dfe9e3', 'не хватает'], [AMBER, 'рамка: собрано меньше 80%']]);
   };
@@ -70,7 +74,8 @@
     list.forEach((r, i) => {
       const w = svg('rect', {x: 44 + i % cols * 26, y: 24 + Math.floor(i / cols) * 28, width: 18, height: 19, rx: 2, fill: r.days <= 14 ? '#f0a08c' : r.days <= 30 ? '#f3c25b' : '#d9efe2'});
       if (r.days <= 14) w.classList.add('blink');
-      s.append(hot(w, r.company + ': ' + r.what.toLowerCase() + '\nдо ' + ru(r.till) + ', ' + (r.days < 0 ? 'истёк' : 'осталось ' + r.days + ' дн.') + (r.amount ? '\n' + money(r.amount) + ' в месяц' : ''), i));
+      const a = svg('a', {}, w);
+      s.append(hot(a, r.company + ': ' + r.what.toLowerCase() + '\nдо ' + ru(r.till) + ', ' + (r.days < 0 ? 'истёк' : 'осталось ' + r.days + ' дн.') + (r.amount ? '\n' + money(r.amount) + ' в месяц' : ''), i, kbLink.rent(r)));
     });
     return scene('Договоры аренды: ' + list.length + ', заканчиваются за 30 дней: ' + list.filter((r) => r.days <= 30).length, s,
       [['#d9efe2', 'срок больше 30 дней'], ['#f3c25b', '15–30 дней'], ['#f0a08c', '14 дней и меньше']]);
@@ -81,9 +86,9 @@
     const m = d[0].months.filter((x) => x.amount > 0); if (!m.length) return null;
     const max = Math.max(...m.map((x) => x.amount)), box = make('div', 'kb-cols');
     m.forEach((x, i) => {
-      const c = make('div'), b = make('i'), prev = i ? (x.amount / m[i - 1].amount - 1) * 100 : null; b.style.height = Math.max(2, x.amount / max * 150) + 'px';
+      const c = make('a'), b = make('i'), prev = i ? (x.amount / m[i - 1].amount - 1) * 100 : null; b.style.height = Math.max(2, x.amount / max * 150) + 'px';
       c.append(make('b', '', money(x.amount).replace(' млн', '')), b, make('small', '', x.label));
-      box.append(hot(c, x.label + ': ' + money(x.amount) + (prev === null ? '' : '\nк прошлому месяцу ' + (prev > 0 ? '+' : '') + prev.toFixed(1).replace('.', ',') + '%'), i));
+      box.append(hot(c, x.label + ': ' + money(x.amount) + (prev === null ? '' : '\nк прошлому месяцу ' + (prev > 0 ? '+' : '') + prev.toFixed(1).replace('.', ',') + '%'), i, kbLink.row('hrMonths')));
     });
     return scene('Начислено по месяцам', box, [[GREEN, 'начислено, ' + (max >= 1e6 ? 'млн тенге' : 'тенге')]]);
   };
@@ -95,15 +100,15 @@
     for (const k of marks) { const t = make('span', '', k ? k + ' дн.' : 'сегодня'); t.style.left = k / max * 100 + '%'; line.append(t); }
     let top = 0;
     items.forEach((x, i) => {
-      const at = Math.round(Math.max(0, Math.min(max, x.days)) / max * bins), n = used[at] = (used[at] || 0) + 1, p = make('i'); top = Math.max(top, n);
+      const at = Math.round(Math.max(0, Math.min(max, x.days)) / max * bins), n = used[at] = (used[at] || 0) + 1, p = make('a'); top = Math.max(top, n);
       p.style.left = at / bins * 100 + '%'; p.style.bottom = 4 + (n - 1) * 17 + 'px'; p.style.background = x.days <= x.red ? RED : x.days <= x.amber ? AMBER : GREEN;
-      line.append(hot(p, x.tip, i));
+      line.append(hot(p, x.tip, i, x.url));
     });
     line.style.height = top * 17 + 12 + 'px'; box.append(line);
     return scene(label, box, [[RED, items[0].red + ' дн. и меньше'], [AMBER, 'до ' + items[0].amber + ' дн.'], [GREEN, 'есть запас']]);
   };
-  S.rentLine = () => { const d = rows('ahoRent'); return d && strip('Когда заканчиваются договоры аренды', d.filter((r) => r.till && r.days !== null).map((r) => ({days: r.days, red: 14, amber: 30, tip: r.company + ': ' + r.what.toLowerCase() + '\nдо ' + ru(r.till) + ', ' + (r.days < 0 ? 'истёк' : 'осталось ' + r.days + ' дн.')})), 540, [0, 90, 180, 360, 540]); };
-  S.esfLine = () => { const d = rows('accEsf'); return d && strip('Ближайшие сроки ЭСФ', d.filter((r) => r.left && r.days !== null).map((r) => ({days: r.days, red: 3, amber: 7, tip: r.name + '\nне выписано строк: ' + r.left + '\nосталось ' + r.days + ' дн.'})), 15, [0, 5, 10, 15]); };
+  S.rentLine = () => { const d = rows('ahoRent'); return d && strip('Когда заканчиваются договоры аренды', d.filter((r) => r.till && r.days !== null).map((r) => ({url: kbLink.rent(r), days: r.days, red: 14, amber: 30, tip: r.company + ': ' + r.what.toLowerCase() + '\nдо ' + ru(r.till) + ', ' + (r.days < 0 ? 'истёк' : 'осталось ' + r.days + ' дн.')})), 540, [0, 90, 180, 360, 540]); };
+  S.esfLine = () => { const d = rows('accEsf'); return d && strip('Ближайшие сроки ЭСФ', d.filter((r) => r.left && r.days !== null).map((r) => ({url: kbLink.esf(r), days: r.days, red: 3, amber: 7, tip: r.name + '\nне выписано строк: ' + r.left + '\nосталось ' + r.days + ' дн.'})), 15, [0, 5, 10, 15]); };
   window.kbStrip = strip;
   // День служебного авто с 8 до 20 часов.
   S.car = () => {
@@ -112,9 +117,9 @@
     const list = d.filter((x) => x.date === today() && h(x.time) !== null); if (!list.length) return null;
     const box = make('div', 'kb-day'), x = (t) => Math.max(0, Math.min(100, (t - 8) / 12 * 100));
     list.forEach((r, i) => {
-      const a = h(r.time), b = h(r.back) > a ? h(r.back) : a + 1, row = make('div'), p = make('i');
+      const a = h(r.time), b = h(r.back) > a ? h(r.back) : a + 1, row = make('div'), p = make('a');
       p.style.left = Math.min(98, x(a)) + '%'; p.style.width = Math.max(2, x(b) - x(a)) + '%';
-      row.append(hot(p, (r.to || 'Куда не указано') + '\n' + r.time + (r.back ? '–' + r.back : '') + (r.who ? '\n' + r.who : ''), i)); box.append(row);
+      row.append(hot(p, (r.to || 'Куда не указано') + '\n' + r.time + (r.back ? '–' + r.back : '') + (r.who ? '\n' + r.who : ''), i, kbLink.row('ahoCar', r.at))); box.append(row);
     });
     const n = new Date(), t = n.getHours() + n.getMinutes() / 60;
     if (t >= 8 && t <= 20) { const l = make('em'); l.style.left = x(t) + '%'; l.title = 'сейчас'; box.append(l); }

@@ -59,6 +59,8 @@
   };
   const staff = (s) => String(s || '').split(/[\r\n]+/).map(txt).map((l) => l.match(/^\d+\s*[.)]\s*(.+?)(?:\s+[—–-]\s+(.+))?$/)).filter(Boolean).map((m) => ({name: m[1], job: m[2] || ''}));
 
+  // Лист читаем с колонки B, поэтому колонка c в ответе — это c + 1 в таблице.
+  const cellCol = (c) => col(c + 1);
   dash.loader('coInfo', {fn: ({answer}) => {
     const v = (answer && answer.values) || [], at = {}, more = [];
     let last = '';
@@ -83,10 +85,11 @@
       o.count = o.people.length || (all ? +all[1] : null);
       // Сроки: ЭЦП и всё, где в таблице прямо написано «до».
       o.terms = [];
-      const term = (what, s) => { const d = date(s); if (d && !o.terms.some((t) => t.what !== 'ЭЦП' && what !== 'ЭЦП' && t.text === d.text)) o.terms.push({co: o.name, what, ...d}); };
-      term('ЭЦП', o.ecp);
-      for (const k of ['tOpt', 'tRoz', 'tSes', 'lPharm', 'lAtom', 'lBuild', 'iso']) if (/^\s*до\s/i.test(o[k])) term(TITLE[k], o[k]);
-      term('Лицензия', o.lTill);
+      o.url = kbLink.cell('coInfo', cellCol(c) + '2');
+      const term = (what, s, key) => { const d = date(s); if (d && !o.terms.some((t) => t.what !== 'ЭЦП' && what !== 'ЭЦП' && t.text === d.text)) o.terms.push({co: o.name, what, url: kbLink.cell('coInfo', cellCol(c) + (at[key] + 1)), ...d}); };
+      term('ЭЦП', o.ecp, 'ecp');
+      for (const k of ['tOpt', 'tRoz', 'tSes', 'lPharm', 'lAtom', 'lBuild', 'iso']) if (/^\s*до\s/i.test(o[k])) term(TITLE[k], o[k], k);
+      term('Лицензия', o.lTill, 'lTill');
       o.id = list.length; list.push(o);
     });
     if (!list.length) throw new Error('в листе «Сведения» нет компаний');
@@ -159,6 +162,7 @@
     acts.append(button('Скопировать реквизиты', 'main', (b) => copy(b, requisites(o, o.accounts[sel.value]))));
     if (o.accounts.length > 1) acts.append(sel);
     acts.append(button('Печать или PDF', '', () => print(o)));
+    const go = make('a', 'kb-btn', 'Открыть в таблице ↗'); go.href = o.url; go.target = '_blank'; go.rel = 'noopener'; acts.append(go);
     if (isOwner()) {
       const b = button('Показать личные данные', '', () => { open = !open; b.textContent = open ? 'Скрыть личные данные' : 'Показать личные данные'; fill(); });
       acts.append(b);
@@ -259,7 +263,7 @@
   };
   const terms = (list) => {
     const all = list.flatMap((o) => o.terms.map((t) => ({...t, o}))).sort((a, b) => a.days - b.days), soon = all.filter((t) => t.days <= 60), out = [];
-    const pic = window.kbStrip('Сроки ЭЦП и лицензий на год вперёд', all.filter((t) => t.days <= 365).map((t) => ({days: t.days, red: 30, amber: 60, tip: t.co + '\n' + t.what + ' до ' + t.text + '\n' + (t.days < 0 ? 'срок вышел ' + -t.days + ' дн. назад' : 'осталось ' + t.days + ' дн.')})), 365, [0, 90, 180, 365]);
+    const pic = window.kbStrip('Сроки ЭЦП и лицензий на год вперёд', all.filter((t) => t.days <= 365).map((t) => ({url: t.url, days: t.days, red: 30, amber: 60, tip: t.co + '\n' + t.what + ' до ' + t.text + '\n' + (t.days < 0 ? 'срок вышел ' + -t.days + ' дн. назад' : 'осталось ' + t.days + ' дн.')})), 365, [0, 90, 180, 365]);
     if (pic) out.push(pic);
     const groups = [['Срок вышел', (t) => t.days < 0], ['Истекает за 30 дней', (t) => t.days >= 0 && t.days <= 30], ['Истекает за 31–60 дней', (t) => t.days > 30]];
     const w = make('div', 'kb-co-terms');

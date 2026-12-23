@@ -97,7 +97,7 @@
       v.slice(1).forEach((r, i) => {
         const m = String(r[cD] || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
         if (!m) return;
-        rows.push({id: String(r[cId] || 'row' + (i + 2)), company: String(r[0] || ''), date: m[3] + '-' + m[2] + '-' + m[1], recipient: String(r[cR] || ''), amount: num(r[cS]), currency: String(r[cC] || ''), article: String(r[cA] || ''), status: String(r[cSt] || ''), dept: String(r[cDep] || '').trim(), internal: own.has(norm(r[cR]))});
+        rows.push({at: i + 2, id: String(r[cId] || 'row' + (i + 2)), company: String(r[0] || ''), date: m[3] + '-' + m[2] + '-' + m[1], recipient: String(r[cR] || ''), amount: num(r[cS]), currency: String(r[cC] || ''), article: String(r[cA] || ''), status: String(r[cSt] || ''), dept: String(r[cDep] || '').trim(), internal: own.has(norm(r[cR]))});
       });
       return {columns: ['id', 'company', 'date', 'recipient', 'amount', 'currency', 'article', 'status', 'internal'], rows};
     }
