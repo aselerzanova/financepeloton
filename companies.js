@@ -21,6 +21,17 @@
     }).filter(Boolean);
     return list.length > 1 ? list.map((x, i) => (i + 1) + ') ' + x).join('\n') : list.join('');
   };
+  // Прикреплённые файлы: строка таблицы и ссылки по компаниям. Почта и прочие адреса не считаются.
+  const coDocs = (a) => {
+    const sheet = ((a && a.sheets) || [])[0] || {}, rows = ((sheet.data || [])[0] || {}).rowData || [];
+    let last = '';
+    return rows.map((r, i) => {
+      const [head, ...cells] = r.values || [], name = String((head && head.formattedValue) || '').replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim();
+      if (name) last = name;
+      return {at: i + 1, name: last, cells: cells.map((c) => ({text: String(c.formattedValue || '').replace(/\s+/g, ' ').trim(),
+        urls: [...new Set([c.hyperlink, ...(c.textFormatRuns || []).map((x) => x.format && x.format.link && x.format.link.uri), ...(c.chipRuns || []).map((x) => x.chip && x.chip.richLinkProperties && x.chip.richLinkProperties.uri)].filter((u) => /^https:\/\//.test(u || '')))]}))};
+    }).filter((r) => r.name && r.cells.some((c) => c.urls.length));
+  };
   // <<< общий код
 
   // Поля ищем по подписи в таблице, а не по номеру строки.
@@ -90,12 +101,37 @@
       term('ЭЦП', o.ecp, 'ecp');
       for (const k of ['tOpt', 'tRoz', 'tSes', 'lPharm', 'lAtom', 'lBuild', 'iso']) if (/^\s*до\s/i.test(o[k])) term(TITLE[k], o[k], k);
       term('Лицензия', o.lTill, 'lTill');
-      o.id = list.length; list.push(o);
+      o.c = c; o.id = list.length; list.push(o);
     });
     if (!list.length) throw new Error('в листе «Сведения» нет компаний');
     list.missing = FIELDS.filter(([k]) => at[k] === undefined && k !== 'bossPhone').map((f) => f[2]);
     return {rows: list};
   }});
+
+  dash.loader('coDocs', {fn: ({answer}) => ({rows: (answer && answer.docs) || coDocs(answer)})});
+  // Файлы компании и то, что в таблице записано, но не прикреплено.
+  const filesOf = (o) => {
+    const g = dash.data('coDocs'), have = [], miss = [];
+    if (g.status !== 'ok') return {wait: g.status === 'loading', bad: g.status === 'error', have, miss};
+    for (const r of g.data) {
+      const c = r.cells[o.c - 1]; if (!c) continue;
+      const x = {name: r.name, text: c.text.replace(/\.pdf$/i, ''), cell: kbLink.cell('coInfo', cellCol(o.c) + r.at)};
+      if (c.urls.length) c.urls.forEach((url, i) => have.push({...x, name: x.name + (c.urls.length > 1 ? ', файл ' + (i + 1) : ''), url}));
+      else if (x.text && !/^(нет|нету|0|-|–|—)$/i.test(x.text)) miss.push(x);
+    }
+    return {have, miss};
+  };
+  const files = (o) => {
+    const {wait, bad, have, miss} = filesOf(o), s = make('section', 'kb-co-b kb-co-docs'), box = make('div', 'kb-docs');
+    s.append(make('h3', '', 'Документы' + (have.length ? ': ' + have.length : '')));
+    if (wait || bad) { s.append(make('p', 'kb-note', wait ? 'Загружаю…' : 'Документы не загрузились. Нажмите «Обновить».')); return s; }
+    const item = (x, url, cls, sub) => { const a = make('a', cls); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(make('b', '', x.name), make('small', '', sub)); box.append(a); };
+    have.forEach((x) => item(x, x.url, '', (x.text ? x.text + ' · ' : '') + 'открыть файл ↗'));
+    miss.forEach((x) => item(x, x.cell, 'none', x.text + ' · файл не прикреплён ↗'));
+    if (box.children.length) s.append(box); else s.append(make('p', 'kb-note', 'В таблице у этой компании нет прикреплённых файлов.'));
+    if (isOwner()) s.append(make('p', 'kb-note', 'Чтобы добавить документ, например устав, вставьте ссылку на файл в ячейку компании в таблице и нажмите «Обновить».'));
+    return s;
+  };
 
   // Значение для показа: пустое поле и «нет» — разные вещи.
   const show = (o, k) => {
@@ -167,7 +203,7 @@
       const b = button('Показать личные данные', '', () => { open = !open; b.textContent = open ? 'Скрыть личные данные' : 'Показать личные данные'; fill(); });
       acts.append(b);
     }
-    const fill = () => body.replaceChildren(...details(o, false, open));
+    const fill = () => body.replaceChildren(files(o), ...details(o, false, open));
     fill();
     head.append(h, button('Закрыть', '', () => box.close()));
     box.replaceChildren(head, acts, body);
@@ -229,7 +265,7 @@
   let query = '', only = 'all', shown = [];
   const $ = (id) => document.getElementById(id);
   const near = (o) => o.terms.some((t) => t.days <= 60);
-  const FILTERS = [['all', 'Все', () => true], ['soon', 'Сроки до 60 дней', near], ['vat', 'С НДС', (o) => !!date(o.vat)], ['novat', 'Без НДС', (o) => /^не\s+плательщик/i.test(txt(o.vat))]];
+  const FILTERS = [['all', 'Все', () => true], ['soon', 'Сроки до 60 дней', near], ['nofile', 'Нет файла', (o) => filesOf(o).miss.length > 0], ['vat', 'С НДС', (o) => !!date(o.vat)], ['novat', 'Без НДС', (o) => /^не\s+плательщик/i.test(txt(o.vat))]];
   const plain = (s) => s.toLowerCase().replace(/["«»“”]/g, '').replace(/ё/g, 'е');
   const found = (o) => plain(o.name + ' ' + o.bin + ' ' + o.boss).includes(plain(query.trim())) && FILTERS.find((f) => f[0] === only)[2](o);
 
@@ -245,6 +281,7 @@
       const t = make('div', 'kb-co-track'), f = make('i', tone(d.days)); f.style.width = Math.max(3, Math.min(100, d.days / 365 * 100)) + '%'; t.append(f);
       e.append(make('span', '', 'ЭЦП до ' + d.text), make('b', tone(d.days), daysText(d.days)), t);
     } else e.append(make('span', 'none', 'Срок ЭЦП не заполнен'));
+    const f = filesOf(o); if (f.have.length || f.miss.length) line('Файлы', f.have.length + (f.miss.length ? ', не прикреплено ' + f.miss.length : ''));
     c.append(l, b, dl, e);
     return c;
   };
@@ -283,10 +320,10 @@
     const g = dash.data('coInfo'), n = g.status === 'ok' ? g.data.flatMap((o) => o.terms).filter((t) => t.days <= 30).length : 0;
     el.textContent = n; el.hidden = !n; el.title = 'Срок вышел или истекает за 30 дней';
   });
-  let last = null;
+  let last = null, lastDocs = null;
   dash.draw('companies', (el) => {
     const g = dash.data('coInfo');
-    if (g.status === 'ok') { if (last === g.data) return; last = g.data; }
+    if (g.status === 'ok') { const d = dash.data('coDocs'); if (last === g.data && lastDocs === d.data) return; last = g.data; lastDocs = d.data; }
     else {
       // После выхода или без права на экране ничего не остаётся.
       last = null; shown = []; picked.clear(); query = ''; only = 'all'; $('kb-co-q').value = ''; if (box.open) box.close(); paper.replaceChildren();

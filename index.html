@@ -383,6 +383,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 .kb-co-b dd{margin:1px 0 9px;white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .kb-co-b ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
 .kb-co-b small{display:block;color:var(--muted);font-size:12.5px}
+.kb-co-docs{column-span:all}
+.kb-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}
+.kb-docs a{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid #2f8a5b;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+.kb-docs a:hover{background:var(--soft)}
+.kb-docs a.none{border-left-color:#c98500}
+.kb-docs+.kb-note{margin-top:10px}
+.kb-docs small{color:var(--muted);font-size:12.5px}
 .kb-pill{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:12.5px;background:#e3f1e8}
 .kb-pill.red{background:#fbe9e4;color:var(--bad)}
 .kb-pill.amber{background:#fbf0d6;color:#7a5300}
@@ -857,13 +864,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=3"></script>
-<script src="runtime.js?v=11"></script>
+<script src="access.js?v=4"></script>
+<script src="runtime.js?v=12"></script>
 <script src="links.js?v=2"></script>
 <script src="app.js?v=6"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
-<script src="companies.js?v=2"></script>
+<script src="companies.js?v=3"></script>
 <script src="extra.js?v=1"></script>
 <script src="pulse.js?v=3"></script>
 </body>

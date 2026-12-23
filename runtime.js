@@ -33,6 +33,9 @@
     ahoCar: {title: 'Бронь служебного авто', type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"},
     // Компании: реквизиты, сроки, личные данные руководителей показываются только владельцу
     coInfo: {title: 'Данные всех ТОО', type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"},
+    // Файлы, прикреплённые ссылками в том же листе.
+    coDocs: {title: 'Документы компаний', type: 'grid', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', ranges: ["'Сведения'!B1:AZ80"],
+      fields: 'sheets.data.rowData.values(formattedValue,hyperlink,textFormatRuns.format.link.uri,chipRuns.chip.richLinkProperties.uri)'},
     // GravIX и режимы контрагентов. Колонку «БИН / ИИН» не запрашиваем.
     gravix: {title: 'Расчёты GravIX', type: 'batch', id: '1Eftp6mCopwpq5tQCWKKgaY9yns9_AypDRmQ-BNT4H8o', ranges: ["'Итог'!A1:J100", "'Долг по договорам'!A1:H300"]},
     regimes: {title: 'Налоговый режим контрагентов', type: 'batch', id: '1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4',

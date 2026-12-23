@@ -38,6 +38,9 @@ const SOURCES = {
   ahoCar: {type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"},
   // Компании
   coInfo: {type: 'values', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', range: "'Сведения'!B1:AZ80"},
+  // Файлы, прикреплённые ссылками в том же листе.
+  coDocs: {type: 'grid', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', ranges: ["'Сведения'!B1:AZ80"],
+    fields: 'sheets.data.rowData.values(formattedValue,hyperlink,textFormatRuns.format.link.uri,chipRuns.chip.richLinkProperties.uri)'},
   // GravIX и режимы контрагентов. Колонку «БИН / ИИН» не запрашиваем.
   gravix: {type: 'batch', id: '1Eftp6mCopwpq5tQCWKKgaY9yns9_AypDRmQ-BNT4H8o', ranges: ["'Итог'!A1:J100", "'Долг по договорам'!A1:H300"]},
   regimes: {type: 'batch', id: '1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4',
@@ -51,7 +54,7 @@ const NEED = {
   hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
   accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
   ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'],
-  coInfo: ['companies'], gravix: ['gravix'], regimes: ['regimes']
+  coInfo: ['companies'], coDocs: ['companies'], gravix: ['gravix'], regimes: ['regimes']
 };
 const RIGHTS = [...new Set(Object.values(NEED).flat().concat('tables'))];
 // Права отделов, пока владелец их не поменял.
@@ -197,6 +200,17 @@ const coOwners = (s) => {
   }).filter(Boolean);
   return list.length > 1 ? list.map((x, i) => (i + 1) + ') ' + x).join('\n') : list.join('');
 };
+// Прикреплённые файлы: строка таблицы и ссылки по компаниям. Почта и прочие адреса не считаются.
+const coDocs = (a) => {
+  const sheet = ((a && a.sheets) || [])[0] || {}, rows = ((sheet.data || [])[0] || {}).rowData || [];
+  let last = '';
+  return rows.map((r, i) => {
+    const [head, ...cells] = r.values || [], name = String((head && head.formattedValue) || '').replace(/\s+/g, ' ').replace(/\s+\)/g, ')').trim();
+    if (name) last = name;
+    return {at: i + 1, name: last, cells: cells.map((c) => ({text: String(c.formattedValue || '').replace(/\s+/g, ' ').trim(),
+      urls: [...new Set([c.hyperlink, ...(c.textFormatRuns || []).map((x) => x.format && x.format.link && x.format.link.uri), ...(c.chipRuns || []).map((x) => x.chip && x.chip.richLinkProperties && x.chip.richLinkProperties.uri)].filter((u) => /^https:\/\//.test(u || '')))]}))};
+  }).filter((r) => r.name && r.cells.some((c) => c.urls.length));
+};
 // <<< общий код
 // Строки листа «Сведения», которые можно отдать сотруднику. Всё, чего здесь нет, не отправляем: телефоны руководителей, доверенные лица и прочее.
 const CO_ROWS = ['наименование', 'бин', 'дата создания', 'юридический адрес', 'адрес склада', 'рабочий тел', 'эл почта', 'должность', 'руководитель', 'учредитель', 'уставный капитал', 'субъектность', 'окэд', 'кбе', 'талон', 'лицензи', 'срок лицензии', 'сертификат iso', 'отп', 'эцп ключ', 'недвижимое', 'движимое', 'расчетные счета', 'код огд', 'налоговый режим', 'ндс', 'численность'];
@@ -232,6 +246,11 @@ function trim(name, a, rights) {
     return {values: v.filter((r, i) => !i || (c >= 0 && low(r[c]) === 'ахо') || (low(r[0]) && r.slice(1).every((x) => !low(x))))};
   }
   if (name === 'coInfo') return {values: trimCompanies(a.values || [], can('hr-people'))};
+  if (name === 'coDocs') {
+    // Документы о людях (руководитель, учредители, доверенности) и строки с незнакомым названием сотруднику не отдаём.
+    const open = CO_ROWS.filter((x) => !/^(руководитель|учредитель|численность)/.test(x)).concat('устав', 'правоустан', 'справка о', 'свидетельство о', 'регистрац');
+    return {docs: coDocs(a).filter((r) => open.some((x) => coLabel(r.name).startsWith(x)))};
+  }
   if (name === 'hrBook') {
     let [co, mon, ppl] = a;
     if (!can('hr-pay')) {
