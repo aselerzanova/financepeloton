@@ -92,12 +92,12 @@
       for (const r of v.slice(1)) { const a = String(r[0] || '').trim(); if (a && a !== 'Итого:' && !String(r[1] || '').trim() && !String(r[2] || '').trim()) own.add(norm(a)); }
       const head = (v[0] || []).map((h) => String(h || '').trim().toLowerCase());
       const col = (name, fb) => { const i = head.findIndex((h) => h.startsWith(name)); return i >= 0 ? i : fb; };
-      const cD = col('дата оплаты', 1), cR = col('получатель', 2), cS = col('сумма', 5), cC = col('валюта', 6), cA = col('статья', 9), cSt = col('статус', 13), cId = col('id', 14);
+      const cD = col('дата оплаты', 1), cR = col('получатель', 2), cS = col('сумма', 5), cC = col('валюта', 6), cA = col('статья', 9), cSt = col('статус', 13), cDep = col('отдел', 7), cId = col('id', 14);
       const rows = [];
       v.slice(1).forEach((r, i) => {
         const m = String(r[cD] || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
         if (!m) return;
-        rows.push({id: String(r[cId] || 'row' + (i + 2)), company: String(r[0] || ''), date: m[3] + '-' + m[2] + '-' + m[1], recipient: String(r[cR] || ''), amount: num(r[cS]), currency: String(r[cC] || ''), article: String(r[cA] || ''), status: String(r[cSt] || ''), internal: own.has(norm(r[cR]))});
+        rows.push({id: String(r[cId] || 'row' + (i + 2)), company: String(r[0] || ''), date: m[3] + '-' + m[2] + '-' + m[1], recipient: String(r[cR] || ''), amount: num(r[cS]), currency: String(r[cC] || ''), article: String(r[cA] || ''), status: String(r[cSt] || ''), dept: String(r[cDep] || '').trim(), internal: own.has(norm(r[cR]))});
       });
       return {columns: ['id', 'company', 'date', 'recipient', 'amount', 'currency', 'article', 'status', 'internal'], rows};
     }
@@ -528,8 +528,8 @@
       const top = document.createElement('div'); top.className = 'kb-hb-t';
       const n = document.createElement('span'); n.textContent = p.label;
       if (p.note) { const sm = document.createElement('small'); sm.textContent = ' · ' + p.note; n.appendChild(sm); }
-      const m = document.createElement('b'); m.textContent = money(p.amount);
-      const pc = document.createElement('span'); pc.className = 'p'; pc.textContent = Math.round(p.amount / total * 100) + '%';
+      const m = document.createElement('b'); m.textContent = p.text || money(p.amount);
+      const pc = document.createElement('span'); pc.className = 'p'; pc.textContent = p.pct === false ? '' : Math.round(p.amount / total * 100) + '%';
       top.append(n, m, pc);
       const track = document.createElement('div'); track.className = 'kb-hb-track';
       const fill = document.createElement('div'); fill.className = 'kb-hb-fill'; fill.style.width = Math.max(1.5, p.amount / max * 100) + '%';
@@ -702,4 +702,7 @@
     ft.textContent = 'Всего по ' + g.data.length + ' дн.: ' + money(total) + (totalFx ? ' и ' + totalFx : '');
     el.appendChild(ft);
   });
+
+  // Общие инструменты для разделов отделов (depts.js).
+  window.kb = {money, hbars, sumKzt, sumFx, GREY};
 }

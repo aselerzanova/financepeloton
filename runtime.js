@@ -11,11 +11,30 @@
       fields: 'sheets.data.rowData.values.formattedValue'},
     gk: {title: 'ГК 2026', type: 'grid', id: '1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs',
       ranges: ["'Сводная (кто кому должен)'!B12:B200", "'Сводная (кто кому должен)'!AI12:AI200", "'Сводная (кто кому должен)'!AJ12:AJ200"],
-      fields: 'sheets.data.rowData.values.formattedValue,sheets.data.rowData.values.effectiveFormat.backgroundColor'}
+      fields: 'sheets.data.rowData.values.formattedValue,sheets.data.rowData.values.effectiveFormat.backgroundColor'},
+    // Кадры и HR. Личные оклады, даты рождения и телефоны не запрашиваем.
+    hrBook: {title: 'Сводная таблица сотрудников', type: 'batch', id: '134m-l0FwhX1Chmu_3lIstjArJ8uWZuAjh5RLemjp_5s',
+      ranges: ["'Компании'!A1:I60", "'По месяцам'!A1:O60", "'Сотрудники'!A1:G1000"]},
+    hrLeave: {title: 'Разбивка ОК, лист «Отпуск»', type: 'values', id: '1B7VUiyE3mChzvEWVjJtuSGDqE779cU14dSNkO950MNw', range: "'Отпуск'!A1:I1000"},
+    hrTrips: {title: 'Приказы и статус командировок', type: 'batch', id: '1ymRMaBWSOTuaI22VoPdy6QdlU8OoJ8E4M8P6nPtm5qo',
+      ranges: ["'PG'!A1:H1000", "'PMX'!A1:H1000", "'MAT'!A1:H1000", "'HM'!A1:H1000", "'АЕ'!A1:H1000", "'QMEQ'!A1:H1000", "'LS'!A1:H1000", "'JV'!A1:H1000"]},
+    // Бухгалтерия
+    accPay: {title: 'Отдел бухгалтерии', type: 'values', id: '1IgXDLv5BeMLGiLRgOJh6YlPXvo1G8tKBAlvcY7YhCl8', range: "'Рабочий'!A1:M1000"},
+    accKpn: {title: 'КПН 2026', type: 'values', id: '19Qzbo8kqicuERvyXYP3je-lGCYo3r2KNIhGwVagn6Nk', range: "'Факт'!A1:V200"},
+    accEsf: {title: 'Контроль ЭСФ', type: 'values', id: '174AaQnp-BV07K283LZxVdbtR27airKerC9JXoPGT060', range: "'Навигатор'!A1:H40"},
+    accNotes: {title: 'Отчёты по уведомлениям', type: 'values', id: '1yIoh_fpufLGKDZ18UaemsCbwvX869j61wG2i1UZhKN8', range: "'2026'!A1:H1000"},
+    accDocs: {title: 'Нехватка документов 3310', type: 'values', id: '1LDgmoL5fPl4ADszHwgS0WcXgysO0f0XOJ1Ji1Ekd8qk', range: "'Свод'!A1:F40"},
+    accTasks: {title: 'Список дел бухгалтерии', type: 'values', id: '1b9giqORgLgFSvWueXHHU4H_3_jk63j2d0wAwln8-U38', range: "'Задачи Нади'!A1:E1000"},
+    accErrors: {title: 'Замечания', type: 'values', id: '1GGVRpEgTVfevcO9V9dBj7wWzWwmZO6IKmiuOXId4Z5g', range: "'Лист1'!B1:E999"},
+    // АХО
+    ahoRent: {title: 'Инфо аренда', type: 'batch', id: '19DFKK0OqsYlC6gneaNt-1HonXm9G3O3GtuRGNH3lNUk',
+      ranges: ["'сведения о аренде'!A1:K200", "'Прочая аренда'!A1:F100", "'Арендаторы'!A1:L100"]},
+    ahoAssets: {title: 'ОС сотрудников', type: 'values', id: '1Q0Bi2lIIf3n43mdZSMnH5yE8sjLPi9Feaw_XfvhZxP4', range: "'свод ОС'!A1:G2000"},
+    ahoCar: {title: 'Бронь служебного авто', type: 'values', id: '1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50', range: "'Заявки на авто'!A1:M1000"}
   };
 
   const loaders = {}, calcs = {}, draws = {}, state = {};
-  let token = null;
+  let token = null, tokenExp = 0;
 
   window.dash = {
     loader: (name, def) => { loaders[name] = def; state[name] = {status: 'loading'}; },
@@ -25,7 +44,14 @@
   };
 
   const api = async (url) => {
-    const r = await fetch(url, {headers: {Authorization: 'Bearer ' + token}});
+    const get = () => fetch(url, {headers: {Authorization: 'Bearer ' + token}, cache: 'no-store'});
+    let r = await get();
+    // Google ограничивает число запросов в минуту: ждём и пробуем ещё раз.
+    for (const pause of [4000, 15000]) {
+      if (r.status !== 429) break;
+      await new Promise((ok) => setTimeout(ok, pause));
+      r = await get();
+    }
     if (!r.ok) {
       const t = await r.text();
       let why = '';
@@ -39,6 +65,7 @@
   const fetchSource = (s) => {
     const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + s.id;
     if (s.type === 'values') return api(base + '/values/' + encodeURIComponent(s.range));
+    if (s.type === 'batch') return api(base + '/values:batchGet?' + s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&')).then((a) => (a.valueRanges || []).map((x) => x.values || []));
     const q = s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&');
     return api(base + '?includeGridData=true&' + q + '&fields=' + encodeURIComponent(s.fields));
   };
@@ -61,8 +88,14 @@
     }
   };
 
+  let busy = false;
   const loadAll = async () => {
-    for (const k of Object.keys(loaders)) state[k] = {status: 'loading'};
+    if (busy) return;
+    busy = true;
+    const btn = document.getElementById('kb-refresh');
+    btn.disabled = true;
+    // При обновлении старые цифры остаются на экране, пока не придут новые.
+    for (const k of Object.keys(loaders)) if (state[k].status !== 'ok') state[k] = {status: 'loading'};
     runCalcs(); render();
     const alertBox = document.getElementById('kb-alert');
     alertBox.hidden = true;
@@ -87,6 +120,8 @@
     st.className = errs.length ? 'kb-err' : 'kb-ok';
     alertBox.hidden = !errs.length;
     alertBox.textContent = errs.length ? 'Не загрузилось: ' + errs.join('; ') : '';
+    btn.disabled = false;
+    busy = false;
   };
 
   // ---- вход через Google ----
@@ -101,14 +136,19 @@
       client_id: cfg.clientId,
       scope: 'https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/userinfo.email',
       callback: async (resp) => {
-        if (resp.error) { msg.textContent = 'Вход не выполнен: ' + resp.error; return; }
+        if (resp.error) {
+          msg.textContent = 'Вход не выполнен: ' + resp.error;
+          if (!app.hidden) { const box = document.getElementById('kb-alert'); box.textContent = 'Данные не обновлены, вход Google не продлён: ' + resp.error; box.hidden = false; }
+          return;
+        }
         if (!google.accounts.oauth2.hasGrantedAllScopes(resp, 'https://www.googleapis.com/auth/spreadsheets.readonly')) {
           needConsent = true;
           msg.textContent = 'Google не дал доступ к таблицам. Нажмите «Войти» ещё раз и в окне Google поставьте галочку «Просмотр таблиц Google».';
           return;
         }
         token = resp.access_token;
-        try { sessionStorage.setItem('kb_tok', JSON.stringify({t: token, exp: Date.now() + ((resp.expires_in || 3600) - 60) * 1000})); } catch (e) {}
+        tokenExp = Date.now() + ((resp.expires_in || 3600) - 60) * 1000;
+        try { sessionStorage.setItem('kb_tok', JSON.stringify({t: token, exp: tokenExp})); } catch (e) {}
         try {
           const me = await api('https://www.googleapis.com/oauth2/v3/userinfo');
           const email = String(me.email || '').toLowerCase();
@@ -127,19 +167,20 @@
       }
     });
   };
-  document.getElementById('kb-login').addEventListener('click', () => {
+  const signIn = () => {
     if (!client) window.kbStart();
     let hint = '';
     try { hint = localStorage.getItem('kb_hint') || ''; } catch (e) {}
     const opt = {prompt: needConsent ? 'consent' : ''};
     if (hint) opt.login_hint = hint;
     if (client) client.requestAccessToken(opt);
-  });
+  };
+  document.getElementById('kb-login').addEventListener('click', signIn);
   // Если вход был недавно в этой вкладке, открываем кабинет без окон Google.
   window.addEventListener('load', () => { try {
     const saved = JSON.parse(sessionStorage.getItem('kb_tok') || 'null');
     if (saved && saved.exp > Date.now()) {
-      token = saved.t;
+      token = saved.t; tokenExp = saved.exp;
       api('https://www.googleapis.com/oauth2/v3/userinfo').then((me) => {
         const email = String(me.email || '').toLowerCase();
         if (!allowed.includes(email)) { token = null; return; }
@@ -148,7 +189,10 @@
       }).catch(() => { token = null; });
     }
   } catch (e) {} });
-  document.getElementById('kb-refresh').addEventListener('click', () => token && loadAll());
+  document.getElementById('kb-refresh').addEventListener('click', () => {
+    // Вход Google действует около часа. Если он истёк, сначала продлеваем, затем загружаем.
+    if (token && tokenExp > Date.now()) loadAll(); else signIn();
+  });
   document.getElementById('kb-logout').addEventListener('click', () => {
     // Разрешение не отзываем, чтобы в следующий раз не проходить все окна заново.
     try { sessionStorage.removeItem('kb_tok'); } catch (e) {}
