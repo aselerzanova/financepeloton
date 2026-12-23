@@ -5,175 +5,317 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Финансовый кабинет</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
-:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
---color-fg:#1f2328;--color-fg-muted:#6b7280;--color-panel:#fff;--color-bg:#fff;--color-bg-subtle:#f3f4f6;--color-border-line:#e5e7eb;--color-border:rgba(0,0,0,.12);--color-bad:#dc2626;
---cds-gap-xl:28px;--cds-gap-lg:20px;--cds-gap-md:14px;--cds-gap-sm:8px;--cds-radius:12px;--cds-pad-lg:20px;
---cds-font-size-heading:18px;--cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-weight-medium:600}
-body{margin:0;background:#f7f7f5;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
-.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
-.dash-skeleton{color:transparent;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);border-radius:6px;background-size:200% 100%;animation:sk 1.2s infinite}
+:root{color-scheme:light;--ink:#1c2a22;--muted:#5d6b63;--line:#d9e4dd;--bg:#f3f8f5;--soft:#e6efe9;--panel:#fff;--green:#3f7355;--green-d:#2c5540;--bad:#b3402a;--r:16px;
+--sans:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--side:268px;--toph:64px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:15px/1.45 var(--sans);color:var(--ink)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kb-btn{display:inline-block;font:600 13.5px/1.2 var(--sans);padding:9px 14px;border-radius:10px;border:1px solid #a9c6b7;background:#fff;color:var(--green-d);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kb-btn:hover{background:var(--soft)}
+.kb-btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.kb-btn.main:hover{background:var(--green-d)}
+.kb-logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--green);color:var(--green);flex:none}
+.kb-logo .ic{width:18px;height:18px}
+
+/* вход */
+#kb-gate{max-width:420px;margin:14vh auto 0;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:36px 28px;display:grid;gap:14px;justify-items:center}
+#kb-gate h1{font-size:26px}
+#kb-gate p{color:var(--muted)}
+#kb-gate .kb-btn{font-size:16px;padding:12px 20px}
+#kb-gate #kb-gate-msg{color:var(--bad);min-height:1.2em}
+
+/* каркас */
+.kb-top{position:fixed;inset:0 0 auto 0;height:var(--toph);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+.kb-brand{display:flex;gap:12px;align-items:center;text-decoration:none}
+.kb-brand b{display:block;font-size:14px;letter-spacing:.06em;line-height:1.3}
+.kb-brand small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.kb-top-r{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+#kb-user{color:var(--ink);font-weight:500}
+#kb-status.kb-ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.kb-side{position:fixed;top:var(--toph);bottom:0;left:0;width:var(--side);overflow-y:auto;background:linear-gradient(#1a2b22,#101c16);color:#c3d2c9;padding:18px 12px}
+.kb-today{padding:0 12px 14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fd3ab}
+.kb-today b{display:block;font-size:19px;letter-spacing:0;text-transform:none;color:#fff;margin-top:2px}
+.kb-side nav{display:grid;gap:4px}
+.kb-side hr{width:100%;border:0;border-top:1px dashed #3a4d42;margin:10px 0}
+.kb-side a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-decoration:none;font-weight:500;line-height:1.25}
+.kb-side a:hover{background:rgba(255,255,255,.06)}
+.kb-side a:focus-visible{outline-color:#8fd3ab}
+.kb-side a[aria-current]{background:rgba(111,190,145,.16);color:#fff;box-shadow:inset 3px 0 0 #7fd6a3}
+.kb-badge{margin-left:auto;background:#b3402a;color:#fff;font-size:12px;font-weight:600;border-radius:7px;padding:1px 7px}
+.kb{margin-left:var(--side);padding:calc(var(--toph) + 26px) 30px 60px;max-width:calc(var(--side) + 1240px)}
+.kb-view{display:grid;gap:18px}
+.kb-view h1{font-size:26px;line-height:1.2;text-wrap:balance}
+#kb-alert{margin-bottom:18px}
+
+/* карточки */
+.kb-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;align-content:start;min-width:0}
+.kb-card h2{font-size:18px;font-weight:600}
+.kb-card h2 small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.kb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.kb-m{display:grid;gap:4px;align-content:start}
+.kb .n{font-size:30px;font-weight:600;line-height:1.15;color:var(--green-d);font-variant-numeric:tabular-nums;justify-self:start}
+.kb .l{font-size:13px;color:var(--muted)}
+.kb-gap{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.kb-fx{font-size:17px;font-weight:600;color:var(--green-d)}
+.kb-note{font-size:13px;color:var(--muted)}
+.kb-note [data-draw]{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.kb-cover{padding:11px 14px;border-radius:12px;font-size:14px;border:1px solid transparent}
+.kb-cover.ok{background:#e3f1e8;border-color:#bcdcc8}
+.kb-cover.bad{background:#fbe9e4;border-color:#efc5b9}
+.kb-cover:empty{display:none}
+.kb-err{color:var(--bad)}
+.kb-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kb-go{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none}
+.kb-go:hover{border-color:var(--green)}
+.kb-go svg{display:block;width:100%;height:112px;background:linear-gradient(135deg,#e6efe9,#eef5f0)}
+.kb-go-b{display:grid;gap:4px;padding:14px 16px 16px}
+.kb-go-t{font-weight:600;padding-right:34px}
+.kb-go .n{font-size:26px}
+.kb-go i{position:absolute;right:12px;top:122px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--green-d)}
+.dash-skeleton{color:transparent!important;background:linear-gradient(90deg,#e4ece7,#f3f7f5,#e4ece7);border-radius:8px;background-size:200% 100%;animation:sk 1.2s infinite;min-width:5em}
 @keyframes sk{to{background-position:-200% 0}}
-.kb-bar-top{display:flex;gap:12px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--color-fg-muted);margin-bottom:12px;flex-wrap:wrap}
-.kb-bar-top button,#kb-login{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:#fff;cursor:pointer}
-#kb-gate{max-width:420px;margin:15vh auto;text-align:center;background:#fff;border:1px solid var(--color-border-line);border-radius:16px;padding:32px}
-#kb-gate h1{font-family:var(--font-anthropic-serif);font-weight:400;margin:0 0 8px}
-#kb-gate p{color:var(--color-fg-muted)}
-#kb-login{font-size:16px;padding:10px 18px;background:#1f2328;color:#fff;border:0}
-#kb-gate-msg{color:var(--color-bad);min-height:1.2em}
+@media(prefers-reduced-motion:reduce){.dash-skeleton{animation:none}}
+
+/* составные полосы и легенды */
+.kb-stack-bar{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
+.kb-stack-bar span{display:block;min-width:3px}
+.kb-stack ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;font-size:13.5px}
+.kb-stack li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 40px;gap:8px;align-items:baseline}
+.kb-stack li i{width:12px;height:12px;border-radius:3px;align-self:center}
+.kb-stack small{color:var(--muted);font-size:12.5px}
+.kb-stack .m{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:500}
+.kb-stack .p{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.kb-stack-det{margin-top:12px;font-size:13px}
+.kb-stack-det summary{cursor:pointer;color:var(--green-d);font-weight:500}
+.kb-stack .kb-stack-det li{grid-template-columns:minmax(0,1fr) auto}
+.kb-hb{margin:9px 0}
+.kb-hb-t{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px;font-size:13.5px;align-items:baseline}
+.kb-hb-t b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kb-hb-track{height:6px;margin-top:4px}
+.kb-hb-fill{height:100%;border-radius:0 4px 4px 0;background:#2f8a5b}
+
+/* круговые */
+.kb-donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.kb-donut svg{width:160px;height:160px;flex:none}
+.kb-donut>div{flex:1;min-width:240px}
+.kb-donut h3{font-size:18px;font-weight:600;margin-bottom:10px}
+.kb-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.kb-donut li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 40px;gap:8px;align-items:baseline}
+.kb-donut li i{width:12px;height:12px;border-radius:3px;align-self:center}
+.kb-donut li span:nth-child(3){white-space:nowrap;font-weight:500}
+.kb-donut li .p{color:var(--muted);text-align:right}
+
+/* оплаты по дням */
+.kb-tl{display:grid;gap:14px}
+.kb-tl-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
+.kb-tl-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;background:var(--soft);line-height:1}
+.kb-tl-chip b{font-size:19px;font-weight:600}
+.kb-tl-chip span{font-size:11px;color:var(--muted);margin-top:4px}
+.kb-tl-row.today .kb-tl-chip{background:var(--green);color:#fff}
+.kb-tl-row.today .kb-tl-chip span{color:#dcebe2}
+.kb-tl-row.peak .kb-tl-chip{box-shadow:0 0 0 2px #c98500}
+.kb-tl-top{display:flex;align-items:baseline;gap:8px}
+.kb-tl-ar{display:none}
+.kb-tl-top strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.kb-tl-fx{font-weight:600;font-size:14px;color:var(--green-d);font-variant-numeric:tabular-nums}
+.kb-tl-when{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.kb-tl-bar{height:6px;margin:6px 0 4px}
+.kb-tl-bar span{display:block;height:100%;border-radius:0 4px 4px 0;background:#2f8a5b}
+.kb-tl-meta{font-size:12.5px;color:var(--muted)}
+.kb-tl-foot{font-size:13px;color:var(--muted);text-align:right;border-top:1px dashed var(--line);padding-top:10px}
+
+/* ссылки */
+.kb-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.kb-links h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.kb-links ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.kb-links a{display:block;padding:8px 10px;margin-left:-10px;border-radius:9px;text-decoration:none}
+.kb-links a:hover{background:var(--soft)}
+
+@media(max-width:1180px){.kb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.kb-two{grid-template-columns:minmax(0,1fr)}#kb-user{display:none}}
+@media(max-width:820px){
+  .kb-top{position:sticky;padding:0 16px;gap:8px}
+  .kb-brand small,.kb-brand .kb-logo{display:none}
+  .kb-brand b{font-size:13px;letter-spacing:.02em}
+  .kb-top-r{gap:8px}
+  .kb-brand{padding-bottom:16px}
+  #kb-status{position:absolute;left:16px;bottom:9px;font-size:12px}
+  .kb-btn{padding:8px 11px}
+  .kb-side{position:sticky;top:var(--toph);bottom:auto;width:auto;z-index:4;padding:8px;overflow-x:auto}
+  .kb-today,.kb-side hr{display:none}
+  .kb-side nav{display:flex}
+  .kb-side a{white-space:nowrap;padding:9px 12px;font-size:14px}
+  .kb-side a .ic{display:none}
+  .kb-side a[aria-current]{box-shadow:inset 0 -3px 0 #7fd6a3}
+  .kb{margin-left:0;padding:18px 16px 40px}
+  .kb-card{padding:16px}
+}
+@media(max-width:520px){.kb-cards{grid-template-columns:minmax(0,1fr)}.kb-go svg{height:84px}.kb-go i{top:94px}.kb .n{font-size:26px}}
 </style>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.kbStart && window.kbStart()"></script>
 </head>
 <body>
 <section id="kb-gate">
+  <span class="kb-logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg></span>
   <h1>Финансовый кабинет</h1>
   <p>Войдите рабочим Google-аккаунтом, у которого есть доступ к таблицам.</p>
-  <button id="kb-login" type="button">Войти через Google</button>
-  <p id="kb-gate-msg"></p>
+  <button id="kb-login" class="kb-btn main" type="button">Войти через Google</button>
+  <p id="kb-gate-msg" role="alert"></p>
 </section>
-<div class="wrap" id="kb-app" hidden>
-<div class="kb-bar-top"><span id="kb-status"></span><span id="kb-user"></span><button id="kb-refresh" type="button">Обновить</button><button id="kb-logout" type="button">Выйти</button></div>
-<style>
-.kb{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
-.kb-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 var(--cds-gap-sm)}
-.kb-head p{margin:0;color:var(--color-fg-muted);font-size:17px;max-width:70ch}
-.kb-head p b{color:var(--color-fg);font-weight:500;font-variant-numeric:tabular-nums}
-.kb-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--cds-gap-xl);align-items:start}
-@media(max-width:860px){.kb-main{grid-template-columns:minmax(0,1fr)}}
-.kb-col{display:grid;gap:var(--cds-gap-lg)}
-.kb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-md)}
-.kb-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
-.kb-card h2 small{display:block;font-weight:400;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
-.kb-hero{display:grid;gap:4px}
-.kb-hero .n{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1em}
-.kb-hero .l{color:var(--color-fg-muted)}
-.kb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
-.kb-m{display:grid;gap:4px;padding-top:var(--cds-gap-sm);border-top:1px solid var(--color-border-line)}
-.kb-m .n{font-family:var(--font-anthropic-serif);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1.1em}
-.kb-m .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.kb-m.plan .n{color:var(--color-fg-muted)}
-.kb-pay .n{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
-.kb-note b{font-weight:500;color:var(--color-fg);font-variant-numeric:tabular-nums}
-.kb-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
-.kb-warn{color:var(--color-bad)}
-.kb-tw{overflow-x:auto}
-.kb table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.kb th{text-align:left;font-weight:400;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px 6px 0;border-bottom:1px solid var(--color-border-line)}
-.kb td{padding:7px 8px 7px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
-.kb td.r,.kb th.r{text-align:right;white-space:nowrap;padding-right:0}
-.kb tr.cat td{background:var(--color-bg-subtle,rgba(59,130,246,.08));font-weight:var(--cds-font-weight-medium);border-top:1px solid var(--color-border,rgba(0,0,0,.12));padding-top:8px}.kb tr.sub td{color:var(--color-fg-muted);font-size:12px}.kb tr.sub td:first-child{padding-left:22px}.kb-stack{margin:8px 0 4px}.kb-stack-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;background:var(--color-bg-subtle,#f1f5f9)}.kb-stack-bar span{display:block;min-width:3px}.kb-stack-leg{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:13px}.kb-stack-leg li,.kb-stack-det li{display:grid;grid-template-columns:12px 1fr auto 40px;gap:8px;align-items:center}.kb-stack-leg i{width:12px;height:12px;border-radius:3px}.kb-stack-leg small,.kb-stack-det small{color:var(--color-fg-muted)}.kb-stack-leg .m,.kb-stack-det .m{font-variant-numeric:tabular-nums;text-align:right}.kb-stack-leg .p{color:var(--color-fg-muted);text-align:right}.kb-stack-det{margin-top:8px;font-size:12px}.kb-stack-det summary{cursor:pointer;color:var(--color-fg-muted)}.kb-stack-det ul{list-style:none;padding:0;margin:6px 0 0 20px;display:grid;gap:4px}.kb-stack-det li{grid-template-columns:1fr auto}.kb-hb-g{font-size:12px;font-weight:var(--cds-font-weight-medium);color:#0f766e;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}.kb-hb{margin:6px 0}.kb-hb-t{display:grid;grid-template-columns:1fr auto 40px;gap:8px;font-size:13px;align-items:baseline}.kb-hb-t small{color:var(--color-fg-muted)}.kb-hb-t b{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}.kb-hb-t .p{color:var(--color-fg-muted);text-align:right;font-size:12px}.kb-hb-track{height:6px;border-radius:3px;background:rgba(13,148,136,.1);margin-top:3px}.kb-hb-fill{height:100%;border-radius:3px;background:#0d9488}.kb-dtkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cds-gap-lg);align-items:stretch}.kb-dtkt>.kb-card{height:100%;box-sizing:border-box}@media(max-width:700px){.kb-dtkt{grid-template-columns:minmax(0,1fr)}}.kb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.kb-tile{position:relative;border-radius:10px;padding:10px 10px 8px;background:color-mix(in srgb,var(--c) 12%,transparent);border-left:4px solid var(--c);display:flex;flex-direction:column;gap:2px}.kb-tile b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--c)}.kb-tile .l{font-size:12px;line-height:1.25}.kb-tile small{font-size:11px;color:var(--color-fg-muted)}.kb-tile .p{position:absolute;top:8px;right:10px;font-size:11px;color:var(--color-fg-muted)}.kb-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);align-items:stretch;margin-top:var(--cds-gap-xl)}.kb-dtrow{margin-top:var(--cds-gap-xl);align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:860px){.kb-dtrow{grid-template-columns:minmax(0,1fr)}}.kb-dtrow>.kb-card{height:100%;box-sizing:border-box}@media(min-width:861px){.kb-top{align-items:stretch}.kb-top>#reminders{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}.kb-top>#reminders>#pay-next{margin-block:auto}}.kb-full{margin-top:var(--cds-gap-xl)}.kb-tl{position:relative;display:grid;gap:10px;margin-top:6px}.kb-tl::before{content:'';position:absolute;left:25px;top:8px;bottom:30px;width:2px;background:linear-gradient(#ef4444,#f59e0b,#cbd5e1);opacity:.5}.kb-tl-row{position:relative;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}.kb-tl-chip{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--color-bg,#fff);border:2px solid #fecaca;box-sizing:border-box;line-height:1}.kb-tl-chip b{font-size:18px}.kb-tl-chip span{font-size:10px;color:var(--color-fg-muted);margin-top:3px}.kb-tl-row.today .kb-tl-chip{background:#ef4444;border-color:#ef4444;color:#fff}.kb-tl-row.today .kb-tl-chip span{color:#fee2e2}.kb-tl-row.peak .kb-tl-chip{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}.kb-tl-top{display:flex;align-items:center;gap:8px}.kb-tl-ar{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.12);color:#dc2626;font-size:12px}.kb-tl-top strong{font-size:16px;font-variant-numeric:tabular-nums}.kb-tl-when{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--color-bg-subtle,#f1f5f9);color:var(--color-fg-muted)}.kb-tl-row.today .kb-tl-when{background:#fee2e2;color:#b91c1c}.kb-tl-bar{height:6px;border-radius:3px;background:rgba(239,68,68,.08);margin:5px 0 3px}.kb-tl-bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#f59e0b,#ef4444)}.kb-tl-meta{font-size:11px;color:var(--color-fg-muted)}.kb-tl-foot{font-size:12px;color:var(--color-fg-muted);text-align:right;border-top:1px dashed var(--color-border,rgba(0,0,0,.15));padding-top:6px}.kb-gap{margin-top:var(--cds-gap-lg)}.kb-sub{font-size:14px;margin:var(--cds-gap-md) 0 4px;font-weight:var(--cds-font-weight-medium)}.kb td.b{font-weight:var(--cds-font-weight-medium)}.kb-small{font-size:13px}.kb-small td{padding-block:5px}.kb tr.tot td{font-weight:var(--cds-font-weight-medium);border-bottom:0}
-.kb table.kb-dense{font-size:12px;line-height:1.3}.kb .kb-dense td{padding:3px 6px 3px 0}.kb .kb-dense th{padding:3px 6px 3px 0}.kb .kb-dense td.s{font-size:11px}
-.kb td.s{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
-.kb-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
-.kb-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-lg)}
-.kb-links h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
-.kb-links ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.kb-links a{display:block;padding:8px 10px;border-radius:var(--cds-radius);color:var(--color-fg);text-decoration:none;border:1px solid transparent}
-.kb-links a:hover,.kb-links a:focus-visible{background:var(--color-panel);border-color:var(--color-border-line)}
-.kb-donut{display:flex;gap:var(--cds-gap-lg);align-items:center;flex-wrap:wrap}
-.kb-donut svg{width:150px;height:150px;flex:none}
-.kb-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px;font-variant-numeric:tabular-nums;flex:1;min-width:220px}
-.kb-donut li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center}
-.kb-donut li i{width:12px;height:12px;border-radius:3px}
-.kb-donut li span.p{color:var(--color-fg-muted);min-width:3.5em;text-align:right}
-.kb-donut h3{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
-.kb-bar{height:4px;border-radius:2px;background:#3b82f6;opacity:.75;margin:3px 0 0 auto}
-#top-suppliers .kb-bar{background:#ef4444}
-.kb-cover{margin:0;padding:8px 10px;border-radius:var(--cds-radius);font-size:14px}
-.kb-cover.ok{background:rgba(16,185,129,.12);color:var(--color-fg)}
-.kb-cover.bad{background:rgba(239,68,68,.14);color:var(--color-fg)}
-.kb-cover:empty{display:none}
-.kb-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
-</style>
 
-<div class="kb">
-  <header class="kb-head" id="top">
-    <h1>Финансовый кабинет</h1>
-    <p>Денег на сегодня <b data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt" class="dash-skeleton">—</b>, нам должны <b data-draw="v" data-source="recv" data-field="total" data-row="0" class="dash-skeleton">—</b>, мы должны поставщикам <b data-draw="v" data-source="totals" data-field="weOwe" data-row="0" class="dash-skeleton">—</b>.</p>
+<div id="kb-app" hidden>
+  <header class="kb-top">
+    <a class="kb-brand" href="#overview"><span class="kb-logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg></span><span><b>ФИНАНСОВЫЙ КАБИНЕТ</b><small>Peloton Group · управленческий контур</small></span></a>
+    <div class="kb-top-r">
+      <span id="kb-status" role="status"></span>
+      <span id="kb-user"></span>
+      <button id="kb-refresh" class="kb-btn main" type="button">Обновить</button>
+      <button id="kb-logout" class="kb-btn" type="button">Выйти</button>
+    </div>
   </header>
+  <aside class="kb-side">
+    <p class="kb-today">Сегодня<b data-draw="today"></b></p>
+    <nav aria-label="Разделы">
+      <a href="#overview" data-nav="overview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Обзор</span></a><hr>
+      <a href="#money" data-nav="money"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span>Деньги и займы</span></a>
+      <a href="#pay" data-nav="pay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Оплаты</span><span class="kb-badge" data-draw="overdueBadge" hidden></span></a>
+      <a href="#uo" data-nav="uo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg><span>Управленка и прибыль</span></a>
+      <a href="#debt" data-nav="debt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Дебиторка, кредиторка, ДДС</span></a><hr>
+      <a href="#tables" data-nav="tables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>Рабочие таблицы</span></a>
+    </nav>
+  </aside>
 
-  <div class="kb-main kb-top">
-    <div class="kb-col">
-      <section class="kb-card" id="money" data-embeddable data-fetchpriority="high">
+  <main class="kb">
+    <p id="kb-alert" class="kb-cover bad" role="alert" hidden></p>
+
+    <section class="kb-view" data-view="overview">
+      <h1>Обзор</h1>
+      <div class="kb-cards">
+        <a class="kb-go" href="#money">
+          <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M40 62 86 40l46 22-46 22z"/><path fill="#d3e0d9" d="m40 62 46 22v14L40 76z"/><path fill="#bfd3c8" d="m132 62-46 22v14l46-22z"/><path fill="#3f7355" d="m60 48 26-13 26 13-26 13z"/><path fill="#2c5540" d="m60 48 26 13v14L60 62z"/><path fill="#356349" d="m112 48-26 13v14l26-13z"/><path fill="#a8702a" d="m80 51 12-6 8 4-12 6z"/><path fill="#8a5a1e" d="m80 51 8 4v21l-8-4z"/></svg>
+          <span class="kb-go-b"><span class="kb-go-t">Деньги и займы</span><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">денег на сегодня</span></span>
+          <i aria-hidden="true">↗</i>
+        </a>
+        <a class="kb-go" href="#pay">
+          <svg viewBox="0 0 172 108" aria-hidden="true"><rect x="58" y="22" width="50" height="66" rx="7" fill="#fff" stroke="#d3e0d9" transform="rotate(-7 83 55)"/><rect x="62" y="22" width="50" height="66" rx="7" fill="#fff" stroke="#3f7355" stroke-width="1.6"/><path stroke="#a9c6b7" stroke-width="4" stroke-linecap="round" d="M71 37h32M71 49h32M71 61h18"/><circle cx="108" cy="80" r="13" fill="#3f7355"/><path d="m102 80 4.500 4.500 8-8.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="kb-go-b"><span class="kb-go-t">Оплаты</span><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="l">оплаты на сегодня, тенге<span data-draw="payFx" data-field="fx" data-prefix=" · ещё " hidden></span></span></span>
+          <i aria-hidden="true">↗</i>
+        </a>
+        <a class="kb-go" href="#uo">
+          <svg viewBox="0 0 172 108" aria-hidden="true"><g fill="#8fb3a0"><rect x="42" y="66" width="12" height="26" rx="2"/><rect x="60" y="54" width="12" height="38" rx="2"/><rect x="78" y="60" width="12" height="32" rx="2"/></g><g fill="#3f7355"><rect x="96" y="44" width="12" height="48" rx="2"/><rect x="114" y="32" width="12" height="60" rx="2"/></g><path d="m48 56 18-14 18 8 18-18 18-12" fill="none" stroke="#a8702a" stroke-width="2.500"/><circle cx="120" cy="20" r="4" fill="#a8702a"/></svg>
+          <span class="kb-go-b"><span class="kb-go-t">Управленка и прибыль</span><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">чистая прибыль, без КПН</span></span>
+          <i aria-hidden="true">↗</i>
+        </a>
+        <a class="kb-go" href="#debt">
+          <svg viewBox="0 0 172 108" aria-hidden="true"><rect x="38" y="30" width="46" height="30" rx="7" fill="#3f7355"/><rect x="88" y="58" width="46" height="30" rx="7" fill="#a9c6b7"/><path d="M92 38h26m-8-7 8 7-8 7" fill="none" stroke="#a8702a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 80H54m8-7-8 7 8 7" fill="none" stroke="#3f7355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 42h18M48 49h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M98 70h18M98 77h11" stroke="#2c5540" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="kb-go-b"><span class="kb-go-t">Дебиторка и кредиторка</span><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">должны нам · мы поставщикам: <span data-draw="v" data-source="totals" data-field="weOwe" data-row="0"></span></span></span>
+          <i aria-hidden="true">↗</i>
+        </a>
+      </div>
+      <p class="kb-cover" data-draw="cover" data-source="week"></p>
+      <p class="kb-cover bad" data-draw="overdue" hidden></p>
+    </section>
+
+    <section class="kb-view" data-view="money" hidden>
+      <h1>Деньги и займы</h1>
+      <section class="kb-card">
         <h2>Деньги<small>Последний день в «Инфо по остаткам денег»</small></h2>
         <div class="kb-grid">
-          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Деньги</span></div>
-          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
-          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Деньги</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
         </div>
         <p class="kb-cover" data-draw="cover" data-source="week"></p>
       </section>
+      <div class="kb-two">
+        <section class="kb-card">
+          <h2>Займы и обязательства<small>Кредитная линия банка, по «Инфо по остаткам денег»</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
+          <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
+          <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
+        </section>
+        <section class="kb-card">
+          <h2>Прочая дебиторка по ГК, для сведения<small>Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
+          <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
+          <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
+        </section>
+      </div>
+    </section>
 
-      <section class="kb-card" id="uo" data-embeddable>
-        <h2>Управленка, холдинг<small>«Управленка_2026_v9», январь — <span data-draw="t" data-source="uo" data-field="label" data-where="key=period"></span>, внутригрупповые обороты исключены</small></h2>
+    <section class="kb-view" data-view="pay" hidden>
+      <h1>Оплаты</h1>
+      <div class="kb-two">
+        <section class="kb-card">
+          <h2>Оплаты на сегодня<small>Мастер-реестр, <span data-draw="today"></span></small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="fx" data-prefix="+ " hidden></span><span class="l">Всего на сегодня в тенге</span></div>
+          <p class="kb-note">Платежей в реестре на сегодня: <span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span>. Не оплачено: <span data-draw="v" data-source="payToday" data-field="unpaid" data-row="0"></span><span data-draw="payFx" data-field="unpaidFx" data-prefix=" и " hidden></span>.</p>
+          <p class="kb-cover bad" data-draw="overdue" hidden></p>
+          <p class="kb-cover" data-draw="cover" data-source="week"></p>
+          <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>. Валютные платежи показаны отдельно, без пересчёта в тенге.</p>
+        </section>
+        <section class="kb-card">
+          <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
+          <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="kb-view" data-view="uo" hidden>
+      <h1>Управленка и прибыль</h1>
+      <section class="kb-card">
+        <h2>Холдинг<small>«Управленка_2026_v9», январь — <span data-draw="t" data-source="uo" data-field="label" data-where="key=period"></span>, внутригрупповые обороты исключены</small></h2>
         <div class="kb-grid">
-          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">Чистая прибыль, без КПН</span></div>
-          <div class="kb-m plan"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=rev">—</span><span class="l">Доход</span></div>
-          <div class="kb-m plan"><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=gross">—</span><span class="l">Валовая прибыль</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">Чистая прибыль, без КПН</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=rev">—</span><span class="l">Доход</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=gross">—</span><span class="l">Валовая прибыль</span></div>
         </div>
-        <div class="kb-donut" data-draw="rdonut" data-source="uo"></div>
-        <p class="kb-note">Из чего валовая прибыль: медтехника <b data-draw="v" data-source="uo" data-field="value" data-where="key=g_mt"></b> · сервисники MedServicePro и QazMedTech <b data-draw="v" data-source="uo" data-field="value" data-where="key=g_srv"></b> · аренда Amanat <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_rent"></b> · депозиты <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_fin"></b> · прочие доходы <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_oth"></b> · услуги Legal Space и Account Line <b data-draw="v" data-source="uo" data-field="value" data-where="key=r_svc"></b>.</p>
-        <div class="kb-donut" data-draw="xdonut" data-source="uo"></div>
+        <p class="kb-note">Из чего валовая прибыль: медтехника <span data-draw="v" data-source="uo" data-field="value" data-where="key=g_mt"></span> · сервисники MedServicePro и QazMedTech <span data-draw="v" data-source="uo" data-field="value" data-where="key=g_srv"></span> · аренда Amanat <span data-draw="v" data-source="uo" data-field="value" data-where="key=r_rent"></span> · депозиты <span data-draw="v" data-source="uo" data-field="value" data-where="key=r_fin"></span> · прочие доходы <span data-draw="v" data-source="uo" data-field="value" data-where="key=r_oth"></span> · услуги Legal Space и Account Line <span data-draw="v" data-source="uo" data-field="value" data-where="key=r_svc"></span>.</p>
       </section>
+      <div class="kb-two">
+        <section class="kb-card"><div class="kb-donut" data-draw="rdonut" data-source="uo"></div></section>
+        <section class="kb-card"><div class="kb-donut" data-draw="xdonut" data-source="uo"></div></section>
+      </div>
+    </section>
 
-
-
-    </div>
-
-    <aside class="kb-col" id="reminders">
-      <section class="kb-card kb-pay" id="pay-today" data-embeddable data-fetchpriority="high">
-        <h2>Оплаты на сегодня<small>Мастер-реестр, <span data-draw="today"></span></small></h2>
-        <span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span>
-        <p class="kb-note"><span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span> платежей в реестре на сегодня. Не оплачено: <span data-draw="v" data-source="payToday" data-field="unpaid" data-row="0"></span></p>
-        <p class="kb-note kb-warn" data-draw="overdue" hidden></p>
-        <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>.</p>
+    <section class="kb-view" data-view="debt" hidden>
+      <h1>Дебиторка, кредиторка, ДДС</h1>
+      <div class="kb-two">
+        <section class="kb-card">
+          <h2>Дебиторка<small>Сколько должны нам</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">Дебиторка по покупателям: покупатели 2025, заказчики проектов 2026, сервисники</span></div>
+          <div class="kb-stack" data-draw="recvBar" data-source="recvParts"></div>
+          <p class="kb-note">Ещё не реализованные проекты 2026 придут по плану: <span data-draw="v" data-source="cash" data-field="value" data-where="key=unreal"></span>. 2025 год — из «Инфо по остаткам денег», проекты 2026 — из РТО клиентского отдела, сервисники — Дт 1210 из 1С.</p>
+          <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="suppliersAdv" data-row="0">—</span><span class="l">Дебиторка по поставщикам: авансы выданные, Дт 1710 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
+          <div class="kb-stack" data-draw="supAdvBar" data-source="supAdv"></div>
+        </section>
+        <section class="kb-card">
+          <h2>Кредиторка<small>Сколько должны мы</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="buyersAdv" data-row="0">—</span><span class="l">Кредиторка по покупателям: авансы получены, Кт 3510 · <span data-draw="t" data-source="totals" data-field="buyAsOf" data-row="0"></span></span></div>
+          <div class="kb-stack" data-draw="buyBar" data-source="buyAdv"></div>
+          <p class="kb-note">Мунайлинская РБ (Pharmix) не считается: её оплата ~100 млн в 1С записана как аванс, а по сути гасит долг. МРТ 2025 в дебиторке уже учтена за минусом этой оплаты.</p>
+          <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="weOwe" data-row="0">—</span><span class="l">Кредиторка по поставщикам, Кт 3310 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
+          <div class="kb-stack" data-draw="supBar" data-source="supOwe"></div>
+        </section>
+      </div>
+      <section class="kb-card">
+        <h2>ДДС<small>Движение денег. Цифры в кабинет пока не выведены, смотрите в таблице.</small></h2>
+        <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU/edit" target="_blank" rel="noopener">Открыть ОДДС 2026 ↗</a></p>
       </section>
+    </section>
 
-      <section class="kb-card" id="pay-next" data-embeddable>
-        <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
-        <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
-      </section>
-    </aside>
-  </div>
-
-  <div class="kb-main kb-dtrow">
-      <section class="kb-card" id="receivables" data-embeddable>
-        <h2>Дебиторка<small>Сколько должны нам</small></h2>
-        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">Дебиторка по покупателям: покупатели 2025, заказчики проектов 2026, сервисники</span></div>
-        <div class="kb-stack" data-draw="recvBar" data-source="recvParts"></div>
-        <p class="kb-note">Ещё не реализованные проекты 2026 придут по плану: <span data-draw="v" data-source="cash" data-field="value" data-where="key=unreal"></span>. 2025 год — из «Инфо по остаткам денег», проекты 2026 — из РТО клиентского отдела, сервисники — Дт 1210 из 1С.</p>
-        <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="suppliersAdv" data-row="0">—</span><span class="l">Дебиторка по поставщикам: авансы выданные, Дт 1710 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
-        <div class="kb-stack" data-draw="supAdvBar" data-source="supAdv"></div>
-      </section>
-      <section class="kb-card" id="payables" data-embeddable>
-        <h2>Кредиторка<small>Сколько должны мы</small></h2>
-        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="buyersAdv" data-row="0">—</span><span class="l">Кредиторка по покупателям: авансы получены, Кт 3510 · <span data-draw="t" data-source="totals" data-field="buyAsOf" data-row="0"></span></span></div>
-        <div class="kb-stack" data-draw="buyBar" data-source="buyAdv"></div>
-        <p class="kb-note">Мунайлинская РБ (Pharmix) не считается: её оплата ~100 млн в 1С записана как аванс, а по сути гасит долг. МРТ 2025 в дебиторке уже учтена за минусом этой оплаты.</p>
-        <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="weOwe" data-row="0">—</span><span class="l">Кредиторка по поставщикам, Кт 3310 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
-        <div class="kb-stack" data-draw="supBar" data-source="supOwe"></div>
-      </section>
-  </div>
-
-  <div class="kb-bottom">
-      <section class="kb-card" id="loans" data-embeddable>
-        <h2>Прочая дебиторка по ГК, для сведения<small>Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
-        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
-        <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
-        <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
-      </section>
-      <section class="kb-card" id="obligations" data-embeddable>
-        <h2>Займы и обязательства<small>Кредитная линия банка, по «Инфо по остаткам денег»</small></h2>
-        <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
-        <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
-        <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
-      </section>
-  </div>
-
-  <div class="kb-full">
-      <section class="kb-card" id="tables">
-      <h2>Рабочие таблицы<small>Открываются в Google Таблицах</small></h2>
+    <section class="kb-view" data-view="tables" hidden>
+      <h1>Рабочие таблицы</h1>
+      <section class="kb-card">
+        <h2>Ссылки<small>Открываются в Google Таблицах</small></h2>
       <div class="kb-links">
         <div><h3>Деньги и планы</h3><ul>
           <li><a href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit" target="_blank" rel="noopener">Инфо по остаткам денег 2026</a></li>
@@ -209,12 +351,28 @@ body{margin:0;background:#f7f7f5;font-family:var(--font-anthropic-sans);color:va
         </ul></div>
       </div>
       </section>
-  </div>
-
+    </section>
+  </main>
 </div>
-
-</div>
-<script src="runtime.js?v=5"></script>
-<script src="app.js?v=2"></script>
+<script>
+// Переключение разделов по адресу (#money, #pay …).
+(function () {
+  const views = [...document.querySelectorAll('[data-view]')], links = [...document.querySelectorAll('[data-nav]')];
+  const show = () => {
+    const want = location.hash.slice(1);
+    const id = views.some((v) => v.dataset.view === want) ? want : 'overview';
+    views.forEach((v) => { v.hidden = v.dataset.view !== id; });
+    links.forEach((a) => {
+      if (a.dataset.nav === id) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({block: 'nearest', inline: 'center'}); }
+      else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  };
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+<script src="runtime.js?v=6"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -323,9 +323,18 @@
     fn: (suppliers) => suppliers.filter((r) => r.kt > 0).sort((a, b) => b.kt - a.kt).slice(0, 15).map((r, i) => ({n: i + 1, counterparty: r.counterparty, company: r.company, amount: r.kt}))
   });
 
+  // Суммы в разных валютах не складываем: тенге отдельно, остальные валюты отдельным списком без пересчёта.
+  const isKzt = (r) => { const c = String(r.currency || '').trim().toUpperCase(); return !c || c === 'KZT'; };
+  const sumKzt = (rows) => rows.filter(isKzt).reduce((a, r) => a + r.amount, 0);
+  const sumFx = (rows) => {
+    const by = {};
+    for (const r of rows) if (!isKzt(r)) { const c = String(r.currency).trim().toUpperCase(); by[c] = (by[c] || 0) + r.amount; }
+    return Object.entries(by).map(([c, a]) => a.toLocaleString('ru-RU', {minimumFractionDigits: Number.isInteger(a) ? 0 : 2, maximumFractionDigits: 2}) + ' ' + c).join(' + ');
+  };
+
   dash.calc('payToday', {
     title: 'Оплаты на сегодня',
-    description: 'Сумма строк мастер-реестра с сегодняшней датой оплаты без внутренних оборотов между нашими компаниями; «не оплачено» — статус «НЕТ».',
+    description: 'Сумма строк мастер-реестра в тенге с сегодняшней датой оплаты (другие валюты отдельно, fx) без внутренних оборотов между нашими компаниями; «не оплачено» — статус «НЕТ».',
     inputs: ['registry'],
     fn: (all) => {
       const registry = all.filter((r) => !r.internal);
@@ -336,26 +345,29 @@
       const late = registry.filter((r) => r.date < today && r.status.trim().toUpperCase() === 'НЕТ');
       return [{
         date: today,
-        sum: t.reduce((s, r) => s + r.amount, 0),
+        sum: sumKzt(t),
+        fx: sumFx(t),
         count: t.length,
-        unpaid: t.filter((r) => r.status.trim().toUpperCase() === 'НЕТ').reduce((s, r) => s + r.amount, 0),
+        unpaid: sumKzt(t.filter((r) => r.status.trim().toUpperCase() === 'НЕТ')),
+        unpaidFx: sumFx(t.filter((r) => r.status.trim().toUpperCase() === 'НЕТ')),
         lateCount: late.length,
-        lateSum: late.reduce((s, r) => s + r.amount, 0),
-        internalSum: intToday.reduce((s, r) => s + r.amount, 0)
+        lateSum: sumKzt(late),
+        lateFx: sumFx(late),
+        internalSum: sumKzt(intToday)
       }];
     }
   });
 
   dash.calc('week', {
     title: 'Платежи на 7 дней',
-    description: 'Сумма строк мастер-реестра в тенге с сегодняшнего дня на 7 дней вперёд, без внутренних оборотов, и остаток на счетах.',
+    description: 'Сумма строк мастер-реестра в тенге за 7 дней, считая сегодняшний (другие валюты отдельно, fx), без внутренних оборотов, и остаток на счетах.',
     inputs: ['registry', 'cash'],
     fn: (all, cash) => {
       const acc = (cash.find((x) => x.key === 'cash_mt') || {}).value || 0;
       const d = new Date(), p = (x) => String(x).padStart(2, '0'), f = (x) => x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
-      const from = f(d); const e = new Date(d); e.setDate(e.getDate() + 7); const to = f(e);
-      const rows = all.filter((r) => !r.internal && r.date >= from && r.date <= to && (!r.currency || r.currency === 'KZT'));
-      return [{sum: rows.reduce((a, r) => a + r.amount, 0), count: rows.length, acc}];
+      const from = f(d); const e = new Date(d); e.setDate(e.getDate() + 6); const to = f(e);
+      const rows = all.filter((r) => !r.internal && r.date >= from && r.date <= to);
+      return [{sum: sumKzt(rows), fx: sumFx(rows), count: rows.length, acc}];
     }
   });
 
@@ -370,12 +382,12 @@
       const by = new Map();
       for (const r of registry) {
         if (r.date < today) continue;
-        const g = by.get(r.date) || {date: r.date, count: 0, sum: 0};
-        g.count += 1; g.sum += r.amount; by.set(r.date, g);
+        const g = by.get(r.date) || {date: r.date, rows: []};
+        g.rows.push(r); by.set(r.date, g);
       }
       return [...by.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8).map((g) => {
         const [y, m, dd] = g.date.split('-');
-        return {date: g.date, label: (g.date === today ? 'Сегодня, ' : '') + dd + '.' + m + '.' + y, count: g.count, sum: g.sum};
+        return {date: g.date, label: (g.date === today ? 'Сегодня, ' : '') + dd + '.' + m + '.' + y, count: g.rows.length, sum: sumKzt(g.rows), fx: sumFx(g.rows), rows: g.rows};
       });
     }
   });
@@ -406,6 +418,10 @@
     if (v === undefined || v === null) { el.textContent = '—'; return; }
     el.textContent = el.dataset.fmt === 'int' ? String(v) : money(Number(v));
   });
+
+  // Порядок цветов подобран так, чтобы соседние различались и при дальтонизме. Не переставлять.
+  const pal = ['#2f8a5b', '#7a5cc7', '#c98500', '#2a78d6', '#d9552f', '#12a08a', '#8a3fa0'];
+  const GREY = '#94a39b';
 
   const donut = (name, title, center, partsFn) => dash.draw(name, (el) => {
     const g = dash.data('uo');
@@ -446,13 +462,13 @@
     el.append(svg, box);
   });
   donut('xdonut', 'Структура расходов', 'расходы', (v) => [
-    ['Зарплата с налогами', v('x_pay'), '#3b82f6'], ['Командировки', v('x_trip'), '#f59e0b'],
-    ['Офис и прочие административные', v('x_rest'), '#10b981'], ['Проценты банка по займам', v('x_int'), '#8b5cf6'],
-    ['Налоги', v('x_taxonly'), '#94a3b8'], ['Штрафы и пени (FP)', v('x_fine'), '#ef4444']]);
+    ['Зарплата с налогами', v('x_pay'), pal[0]], ['Командировки', v('x_trip'), pal[1]],
+    ['Офис и прочие административные', v('x_rest'), pal[2]], ['Проценты банка по займам', v('x_int'), pal[3]],
+    ['Налоги', v('x_taxonly'), pal[4]], ['Штрафы и пени (FP)', v('x_fine'), pal[5]]]);
   donut('rdonut', 'Структура дохода', 'доход', (v) => [
-    ['Медтехника (МТ)', v('r_mt'), '#3b82f6'], ['Сервисники MedServicePro и QazMedTech', v('r_srv'), '#10b981'],
-    ['Аренда Amanat', v('r_rent'), '#f59e0b'], ['Депозиты', v('r_fin'), '#8b5cf6'],
-    ['Прочие доходы', v('r_oth'), '#94a3b8'], ['Услуги Legal Space и Account Line', v('r_svc'), '#ec4899']]);
+    ['Медтехника (МТ)', v('r_mt'), pal[0]], ['Сервисники MedServicePro и QazMedTech', v('r_srv'), pal[1]],
+    ['Аренда Amanat', v('r_rent'), pal[2]], ['Депозиты', v('r_fin'), pal[3]],
+    ['Прочие доходы', v('r_oth'), GREY], ['Услуги Legal Space и Account Line', v('r_svc'), pal[4]]]);
 
   const stack = (name, src, partsFn, detailFn) => dash.draw(name, (el) => {
     const g = dash.data(src);
@@ -492,13 +508,10 @@
       d.appendChild(ul); el.appendChild(d);
     }
   });
-  const pal = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
   stack('buyBar', 'buyAdv', (rows) => rows.filter((r) => r.cat).map((r, i) => ({
     label: r.n === 1 ? 'Медтехника: аванс получен, не поставлено' : r.n === 3 ? 'Аренда Amanat (гарантийный взнос)' : r.label,
     note: '', amount: r.amount, color: pal[i]})),
     (rows) => ({title: 'Проекты медтехники — раскрыть', items: rows.filter((r) => r.sub).map((r) => ({label: r.label, note: r.note, amount: r.amount}))}));
-  stack('supBar', 'supOwe', (rows) => rows.filter((r) => r.n !== 99).map((r, i) => ({
-    label: r.counterparty, note: r.company, amount: r.amount, color: r.n === 98 ? '#cbd5e1' : pal[i % pal.length]})));
 
   const hbars = (name, src, partsFn, detailFn) => dash.draw(name, (el) => {
     const g = dash.data(src);
@@ -538,6 +551,9 @@
       d.appendChild(ul); el.appendChild(d);
     }
   });
+  hbars('supBar', 'supOwe', (rows) => rows.filter((r) => r.n !== 99).map((r) => ({
+    label: r.counterparty, note: r.company, amount: r.amount, tone: r.n === 98 ? GREY : ''})));
+
   const tiles = (name, src, partsFn, detailFn) => dash.draw(name, (el) => {
     const g = dash.data(src);
     if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'нет данных' : ''; return; }
@@ -572,11 +588,11 @@
     }
   });
   stack('recvBar', 'recvParts', (rows) => rows.map((r, i) => ({label: r.label, note: r.note, amount: r.amount,
-    color: ['#115e59', '#0d9488', '#5eead4', '#c2410c', '#fb923c', '#a16207', '#facc15'][i]})));
-  stack('supAdvBar', 'supAdv', (rows) => rows.filter((r) => r.cat).map((r, i) => ({label: r.label, note: r.note, amount: r.amount, color: ['#115e59', '#c2410c', '#facc15'][i]})),
+    color: pal[i]})));
+  stack('supAdvBar', 'supAdv', (rows) => rows.filter((r) => r.cat).map((r, i) => ({label: r.label, note: r.note, amount: r.amount, color: pal[i]})),
     (rows) => ({title: 'Подрядчики стройки и крупные текущие поставщики — раскрыть', items: rows.filter((r) => r.grp).map((r) => ({label: (r.grp === 2 ? 'стройка: ' : '') + r.label, note: r.note, amount: r.amount}))}));
-  stack('gkBar', 'otherRecv', (rows) => rows.filter((r) => r.n !== 99).map((r, i) => ({label: r.label, note: '', amount: r.amount, color: ['#475569', '#be185d', '#7c3aed', '#0369a1', '#b45309', '#15803d'][i % 6]})));
-  stack('loanBar', 'loanSum', (rows) => rows.length ? [{label: 'Основной долг (освоено)', note: '', amount: rows[0].od, color: '#334155'}, {label: 'Проценты по графику', note: '', amount: rows[0].pct, color: '#dc2626'}] : []);
+  stack('gkBar', 'otherRecv', (rows) => rows.filter((r) => r.n !== 99).map((r, i) => ({label: r.label, note: '', amount: r.amount, color: pal[i]})));
+  stack('loanBar', 'loanSum', (rows) => rows.length ? [{label: 'Основной долг (освоено)', note: '', amount: rows[0].od, color: pal[0]}, {label: 'Проценты по графику', note: '', amount: rows[0].pct, color: pal[2]}] : []);
   dash.draw('cover', (el) => {
     const w = dash.data('week');
     if (w.status !== 'ok') { el.textContent = ''; return; }
@@ -584,7 +600,8 @@
     const need = (w.data[0] || {}).sum || 0;
     const ok = acc >= need;
     el.className = 'kb-cover ' + (ok ? 'ok' : 'bad');
-    el.textContent = 'Платежи по реестру на 7 дней: ' + money(need) + '. Денег ' + money(acc) + (ok ? ' — хватает, запас ' + money(acc - need) + '.' : ' — не хватает ' + money(need - acc) + '.');
+    const fx = (w.data[0] || {}).fx;
+    el.textContent = 'Платежи по реестру на 7 дней, считая сегодня: ' + money(need) + '. Денег ' + money(acc) + (ok ? ' — хватает, запас ' + money(acc - need) + '.' : ' — не хватает ' + money(need - acc) + '.') + (fx ? ' Ещё ' + fx + ' в валюте, в этот расчёт не входят.' : '');
   });
 
   dash.draw('t', (el) => {
@@ -602,12 +619,24 @@
     el.textContent = r && r.internalSum ? ', сегодня таких ' + money(r.internalSum) : '';
   });
 
+  dash.draw('payFx', (el) => {
+    const g = dash.data('payToday');
+    const v = g.status === 'ok' && g.data[0] && g.data[0][el.dataset.field];
+    el.hidden = !v; el.textContent = v ? (el.dataset.prefix || '') + v : '';
+  });
+
+  dash.draw('overdueBadge', (el) => {
+    const g = dash.data('payToday');
+    const n = g.status === 'ok' && g.data[0] ? g.data[0].lateCount : 0;
+    el.hidden = !n; el.textContent = n ? String(n) : ''; el.title = n ? 'Просрочено и не оплачено' : '';
+  });
+
   dash.draw('overdue', (el) => {
     const g = dash.data('payToday');
     const r = g.status === 'ok' && g.data[0];
     if (!r || !r.lateCount) { el.hidden = true; el.textContent = ''; return; }
     el.hidden = false;
-    el.textContent = 'Просрочено и не оплачено: ' + r.lateCount + ' на ' + money(r.lateSum) + '.';
+    el.textContent = 'Просрочено и не оплачено: ' + r.lateCount + ' на ' + money(r.lateSum) + (r.lateFx ? ' и ' + r.lateFx : '') + '.';
   });
 
   const table = (id, cells, empty) => dash.draw(id, (tb) => {
@@ -639,14 +668,15 @@
     const mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     const wd = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
     const now = new Date(); now.setHours(0, 0, 0, 0);
-    const max = Math.max(1, ...g.data.map((r) => r.sum));
+    const max = Math.max(...g.data.map((r) => r.sum));
     const total = g.data.reduce((a, r) => a + r.sum, 0);
+    const totalFx = sumFx(g.data.flatMap((r) => r.rows));
     const plural = (n) => n % 10 === 1 && n % 100 !== 11 ? 'платёж' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'платежа' : 'платежей';
     for (const r of g.data) {
       const [y, m, d] = r.date.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       const days = Math.round((dt - now) / 864e5);
-      const row = document.createElement('div'); row.className = 'kb-tl-row' + (days === 0 ? ' today' : '') + (r.sum === max ? ' peak' : '');
+      const row = document.createElement('div'); row.className = 'kb-tl-row' + (days === 0 ? ' today' : '') + (r.sum === max && max > 0 && g.data.length > 1 ? ' peak' : '');
       const chip = document.createElement('div'); chip.className = 'kb-tl-chip';
       const dn = document.createElement('b'); dn.textContent = d;
       const mn = document.createElement('span'); mn.textContent = mon[m - 1] + ', ' + wd[dt.getDay()];
@@ -654,19 +684,22 @@
       const body = document.createElement('div'); body.className = 'kb-tl-body';
       const top = document.createElement('div'); top.className = 'kb-tl-top';
       const ar = document.createElement('i'); ar.className = 'kb-tl-ar'; ar.textContent = '↗'; ar.setAttribute('aria-hidden', 'true');
-      const sm = document.createElement('strong'); sm.textContent = money(r.sum);
+      const sm = document.createElement('strong'); sm.textContent = r.sum || !r.fx ? money(r.sum) : r.fx;
+      const fx = document.createElement('div'); fx.className = 'kb-tl-fx'; fx.textContent = r.sum && r.fx ? '+ ' + r.fx : '';
       const when = document.createElement('span'); when.className = 'kb-tl-when';
       when.textContent = days === 0 ? 'сегодня' : days === 1 ? 'завтра' : 'через ' + days + ' дн.';
       top.append(ar, sm, when);
       const bar = document.createElement('div'); bar.className = 'kb-tl-bar';
-      const fill = document.createElement('span'); fill.style.width = Math.max(3, r.sum / max * 100) + '%'; bar.appendChild(fill);
+      const fill = document.createElement('span'); fill.style.width = (r.sum ? Math.max(3, r.sum / max * 100) : 0) + '%'; bar.appendChild(fill);
       const meta = document.createElement('div'); meta.className = 'kb-tl-meta';
-      meta.textContent = r.count + ' ' + plural(r.count) + ' · ' + Math.round(r.sum / total * 100) + '% от всех ближайших' + (r.sum === max && g.data.length > 1 ? ' · самый крупный день' : '');
-      body.append(top, bar, meta);
+      meta.textContent = r.count + ' ' + plural(r.count) + (r.sum ? ' · ' + Math.round(r.sum / total * 100) + '% от всех ближайших в тенге' : '') + (r.sum === max && max > 0 && g.data.length > 1 ? ' · самый крупный день' : '');
+      body.append(top);
+      if (fx.textContent) body.append(fx);
+      body.append(bar, meta);
       row.append(chip, body); el.appendChild(row);
     }
     const ft = document.createElement('div'); ft.className = 'kb-tl-foot';
-    ft.textContent = 'Всего по ' + g.data.length + ' дням: ' + money(total);
+    ft.textContent = 'Всего по ' + g.data.length + ' дн.: ' + money(total) + (totalFx ? ' и ' + totalFx : '');
     el.appendChild(ft);
   });
 }

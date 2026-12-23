@@ -1,15 +1,15 @@
 // Загрузка данных из Google таблиц под аккаунтом вошедшего человека и отрисовка кабинета.
 (function () {
   const SOURCES = {
-    cash: {type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
-    loans: {type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'остатки по ОД и %'!A1:E80"},
-    suppliers: {type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
-    buyers: {type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
-    rto: {type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},
-    registry: {type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000"},
-    uo: {type: 'grid', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', ranges: ["'УО 2026'!B1:B1300", "'УО 2026'!O1:O1300"],
+    cash: {title: 'Кабинет', type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
+    loans: {title: 'Инфо по остаткам денег', type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'остатки по ОД и %'!A1:E80"},
+    suppliers: {title: 'КТ/ДТ поставщики', type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
+    buyers: {title: 'КТ/ДТ покупатели', type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
+    rto: {title: 'РТО клиентского отдела', type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},
+    registry: {title: 'Мастер-реестр', type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000"},
+    uo: {title: 'Управленка v9', type: 'grid', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', ranges: ["'УО 2026'!B1:B1300", "'УО 2026'!O1:O1300"],
       fields: 'sheets.data.rowData.values.formattedValue'},
-    gk: {type: 'grid', id: '1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs',
+    gk: {title: 'ГК 2026', type: 'grid', id: '1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs',
       ranges: ["'Сводная (кто кому должен)'!B12:B200", "'Сводная (кто кому должен)'!AI12:AI200", "'Сводная (кто кому должен)'!AJ12:AJ200"],
       fields: 'sheets.data.rowData.values.formattedValue,sheets.data.rowData.values.effectiveFormat.backgroundColor'}
   };
@@ -64,6 +64,10 @@
   const loadAll = async () => {
     for (const k of Object.keys(loaders)) state[k] = {status: 'loading'};
     runCalcs(); render();
+    const alertBox = document.getElementById('kb-alert');
+    alertBox.hidden = true;
+    document.getElementById('kb-status').textContent = 'Загружаю…';
+    document.getElementById('kb-status').className = '';
     const errs = [];
     await Promise.all(Object.entries(loaders).map(async ([name, def]) => {
       try {
@@ -72,14 +76,17 @@
         state[name] = {status: 'ok', data: out.rows || out};
       } catch (e) {
         console.error(name, e);
-        errs.push(name + ': ' + e.message);
+        errs.push((SOURCES[name].title || name) + ': ' + e.message);
         state[name] = {status: 'error', data: []};
       }
       runCalcs(); render();
     }));
     const st = document.getElementById('kb-status');
-    st.textContent = errs.length ? 'Не загрузилось: ' + errs.join('; ') : 'Обновлено ' + new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
-    st.className = errs.length ? 'kb-err' : '';
+    const time = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+    st.textContent = errs.length ? 'Не загрузилось: ' + errs.length + ' из ' + Object.keys(loaders).length : 'Обновлено ' + time;
+    st.className = errs.length ? 'kb-err' : 'kb-ok';
+    alertBox.hidden = !errs.length;
+    alertBox.textContent = errs.length ? 'Не загрузилось: ' + errs.join('; ') : '';
   };
 
   // ---- вход через Google ----
