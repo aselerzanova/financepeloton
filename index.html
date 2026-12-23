@@ -172,7 +172,6 @@ h1,h2,h3,p{margin:0}
 .kb-list li b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kb-list b.kb-warn{color:var(--bad)}
 .kb-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.kb-go.plain i{top:12px}
 .kb-btn:disabled{opacity:.6;cursor:default}
 @media(prefers-reduced-motion:reduce){.kb-grp i,.kb-fold>summary::after{transition:none}}
 
@@ -217,6 +216,51 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 .kb-ring text{font:600 17px var(--sans);fill:var(--green-d)}
 .kb-ring b{display:block;font-weight:600}
 .kb-ring small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.kb-go .mv{transition:transform .35s ease}
+.kb-go:hover .mv{transform:translateY(-5px)}
+.kb-go:hover .mv.b{transition-delay:.07s}
+.kb-go:hover .mv.c{transition-delay:.14s}
+.kb-go:hover .mv.x{transform:translateX(9px)}
+.kb-scene{margin:0;display:grid;gap:12px;min-width:0}
+.kb-scene figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}
+.kb-scene figcaption i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+.kb-tip{position:fixed;z-index:20;max-width:280px;padding:8px 11px;border-radius:9px;background:#1a2b22;color:#fff;font-size:13px;line-height:1.4;white-space:pre-line;pointer-events:none}
+.hot{animation:pop .4s ease-out backwards;animation-delay:calc(var(--i)*14ms)}
+@keyframes pop{from{opacity:0;transform:translateY(7px)}}
+.kb-people{display:flex;flex-wrap:wrap;gap:6px 5px}
+.kb-people svg{width:19px;height:28px;transition:transform .15s}
+.kb-people svg:hover{transform:scale(1.35)}
+.kb-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 8px}
+.kb-folders>div{display:grid;justify-items:center;text-align:center;min-width:0;transition:transform .15s}
+.kb-folders>div:hover{transform:translateY(-3px)}
+.kb-folders svg{width:60px;height:52px}
+.kb-folders b{font-weight:600;font-size:14px}
+.kb-folders small{font-size:12px;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+.kb-folders .fill{transform-box:fill-box;transform-origin:bottom;animation:grow .9s ease-out}
+@keyframes grow{from{transform:scaleY(0)}}
+.kb-house{display:block;width:100%;max-width:430px;height:auto}
+.kb-house .hot:hover{stroke:#fff;stroke-width:2.5}
+.kb-house .blink{animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{fill:#b3402a}}
+.kb-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end}
+.kb-cols>div{display:grid;justify-items:center;gap:4px;min-width:0}
+.kb-cols i{display:block;width:100%;max-width:46px;border-radius:4px 4px 0 0;background:#2f8a5b;transform-origin:bottom;animation:grow .7s ease-out}
+.kb-cols>div:hover i{background:var(--green-d)}
+.kb-cols b{font-size:13px;font-weight:600}
+.kb-cols small{font-size:12px;color:var(--muted)}
+.kb-strip{padding:0 22px 24px}
+.kb-strip-l{position:relative;border-bottom:2px solid #a9c6b7}
+.kb-strip-l i{position:absolute;width:15px;height:15px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.kb-strip-l i:hover{box-shadow:0 0 0 3px #1a2b22}
+.kb-strip-l span{position:absolute;top:calc(100% + 6px);transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.kb-day{position:relative}
+.kb-day>div:not(.kb-day-x){position:relative;height:22px;margin-bottom:5px;border-radius:6px;background:var(--soft)}
+.kb-day>div>i{position:absolute;top:0;bottom:0;border-radius:6px;background:#2f8a5b}
+.kb-day>em{position:absolute;top:-3px;bottom:20px;width:2px;background:var(--bad);pointer-events:none}
+.kb-day-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.hot,.kb-folders .fill,.kb-cols i,.kb-house .blink{animation:none}.kb-go .mv,.kb-people svg,.kb-folders>div{transition:none}}
+.kb-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:1180px){.kb-duo{grid-template-columns:minmax(0,1fr)}}
 .kb-steps{margin:0;padding-left:20px;display:grid;gap:10px}
 .kb-line{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .kb-f{display:grid;gap:4px;flex:1 1 170px;min-width:0;font-size:13px;color:var(--muted)}
@@ -355,9 +399,9 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <p class="kb-cover bad" data-need="pay" data-draw="overdue" hidden></p>
       <h2 data-need="pulse">Отделы</h2>
       <div class="kb-cards three">
-        <a class="kb-go plain" href="#hr"><span class="kb-go-b"><span class="kb-go-t">Кадры и HR</span><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">сотрудников работают</span></span><i aria-hidden="true">↗</i></a>
-        <a class="kb-go plain" href="#acc"><span class="kb-go-b"><span class="kb-go-t">Бухгалтерия</span><span class="n dash-skeleton" data-draw="v" data-source="accPaySum" data-field="sum" data-row="0">—</span><span class="l">ждут оплаты по таблице отдела, тенге</span></span><i aria-hidden="true">↗</i></a>
-        <a class="kb-go plain" href="#aho"><span class="kb-go-b"><span class="kb-go-t">АХО</span><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="out" data-row="0">—</span><span class="l">аренда в месяц · скоро закончится договоров: <span data-draw="v" data-source="rentSum" data-field="soon" data-row="0" data-fmt="int"></span></span></span><i aria-hidden="true">↗</i></a>
+        <a class="kb-go" href="#hr"><svg viewBox="0 0 172 108" aria-hidden="true"><g class="mv"><circle cx="60" cy="42" r="9" fill="#a9c6b7"/><path fill="#a9c6b7" d="M44 82V70a16 16 0 0 1 32 0v12z"/></g><g class="mv b"><circle cx="112" cy="42" r="9" fill="#a9c6b7"/><path fill="#a9c6b7" d="M96 82V70a16 16 0 0 1 32 0v12z"/></g><g class="mv c"><circle cx="86" cy="36" r="11" fill="#3f7355"/><path fill="#3f7355" d="M66 88V72a20 20 0 0 1 40 0v16z"/><path fill="#a8702a" d="m83 54h6l2 16-5 6-5-6z"/></g></svg><span class="kb-go-b"><span class="kb-go-t">Кадры и HR</span><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">сотрудников работают</span></span><i aria-hidden="true">↗</i></a>
+        <a class="kb-go" href="#acc"><svg viewBox="0 0 172 108" aria-hidden="true"><rect x="52" y="20" width="50" height="70" rx="7" fill="#3f7355"/><rect x="59" y="28" width="36" height="14" rx="3" fill="#d9efe2"/><g fill="#a9c6b7"><rect x="59" y="49" width="9" height="8" rx="2"/><rect x="72.500" y="49" width="9" height="8" rx="2"/><rect x="59" y="61" width="9" height="8" rx="2"/><rect x="72.500" y="61" width="9" height="8" rx="2"/><rect x="59" y="73" width="9" height="8" rx="2"/><rect x="72.500" y="73" width="9" height="8" rx="2"/></g><rect x="86" y="49" width="9" height="32" rx="2" fill="#a8702a"/><g class="mv"><circle cx="118" cy="74" r="14" fill="#a8702a"/><circle cx="118" cy="74" r="9.500" fill="none" stroke="#f3dcb8" stroke-width="2"/></g></svg><span class="kb-go-b"><span class="kb-go-t">Бухгалтерия</span><span class="n dash-skeleton" data-draw="v" data-source="accPaySum" data-field="sum" data-row="0">—</span><span class="l">ждут оплаты по таблице отдела, тенге</span></span><i aria-hidden="true">↗</i></a>
+        <a class="kb-go" href="#aho"><svg viewBox="0 0 172 108" aria-hidden="true"><path d="M36 90h104" stroke="#a9c6b7" stroke-width="3" stroke-linecap="round"/><rect x="50" y="20" width="40" height="70" rx="3" fill="#3f7355"/><g fill="#d9efe2"><rect x="57" y="28" width="9" height="9"/><rect x="74" y="28" width="9" height="9"/><rect x="57" y="43" width="9" height="9"/><rect x="57" y="58" width="9" height="9"/><rect x="74" y="58" width="9" height="9"/></g><rect x="74" y="43" width="9" height="9" fill="#f3c25b"/><g class="mv x"><path fill="#a8702a" d="M94 84v-9l6-3 5-9h15l7 9 7 3v9z"/><path fill="#f3dcb8" d="m106 71 3-5h9l4 5z"/><circle cx="103" cy="85" r="5" fill="#1c2a22"/><circle cx="125" cy="85" r="5" fill="#1c2a22"/></g></svg><span class="kb-go-b"><span class="kb-go-t">АХО</span><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="out" data-row="0">—</span><span class="l">аренда в месяц · скоро закончится договоров: <span data-draw="v" data-source="rentSum" data-field="soon" data-row="0" data-fmt="int"></span></span></span><i aria-hidden="true">↗</i></a>
       </div>
     </section>
 
@@ -492,13 +536,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <div class="kb-h"><h1>Кадры и HR</h1><button type="button" class="kb-btn" data-fold-all>Раскрыть всё</button></div>
       <details class="kb-fold" id="hr-people">
         <summary><span class="kb-fold-t">Сотрудники<small>по компаниям, «Сводная таблица сотрудников»</small></span><span class="kb-fold-v"><span data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int"></span> работают</span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">Работают, без повторов</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Уволены в этом году</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="check" data-row="0" data-fmt="int">—</span><span class="l">Нужно проверить статус</span></div></div><p class="kb-note">По компаниям человек считается в каждой, где числится, поэтому сумма по компаниям больше. Колонка: <span data-draw="t" data-source="hrSum" data-field="basis" data-row="0"></span>.</p><div data-draw="hrByCo" data-source="hrBook"></div><div data-draw="hrCheck" data-source="hrBook"></div>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">Работают, без повторов</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Уволены в этом году</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="check" data-row="0" data-fmt="int">—</span><span class="l">Нужно проверить статус</span></div></div><p class="kb-note">По компаниям человек считается в каждой, где числится, поэтому сумма по компаниям больше. Колонка: <span data-draw="t" data-source="hrSum" data-field="basis" data-row="0"></span>.</p><div data-draw="sc-people"></div><div data-draw="hrByCo" data-source="hrBook"></div><div data-draw="hrCheck" data-source="hrBook"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/134m-l0FwhX1Chmu_3lIstjArJ8uWZuAjh5RLemjp_5s/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
       <details class="kb-fold" id="hr-pay">
         <summary><span class="kb-fold-t">Фонд оплаты труда<small>начислено по месяцам, все компании</small></span><span class="kb-fold-v"><span data-draw="v" data-source="hrSum" data-field="accrued" data-row="0"></span> за год</span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="accrued" data-row="0">—</span><span class="l">Начислено за период, все компании</span></div></div><div data-draw="hrMonths" data-source="hrBook"></div><p class="kb-note">Личные оклады кабинет не показывает и не загружает. По месяцам нет Гаража РК: он выгружен одной суммой за период и входит только в общую цифру.</p>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="accrued" data-row="0">—</span><span class="l">Начислено за период, все компании</span></div></div><div data-draw="sc-months"></div><p class="kb-note">Личные оклады кабинет не показывает и не загружает. По месяцам нет Гаража РК: он выгружен одной суммой за период и входит только в общую цифру.</p>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/134m-l0FwhX1Chmu_3lIstjArJ8uWZuAjh5RLemjp_5s/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
@@ -539,13 +583,13 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       </details>
       <details class="kb-fold" id="acc-esf">
         <summary><span class="kb-fold-t">ЭСФ<small>«Контроль ЭСФ», что ещё не выписано</small></span><span class="kb-fold-v"><span data-draw="v" data-source="esfSum" data-field="left" data-row="0" data-fmt="int"></span> не выписано</span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="esfSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Строк без ЭСФ</span></div><div class="kb-m"><span class="n" data-draw="t" data-source="esfSum" data-field="near" data-row="0">—</span><span class="l">Ближайший срок</span></div></div><div data-draw="esfList" data-source="accEsf"></div>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="esfSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Строк без ЭСФ</span></div><div class="kb-m"><span class="n" data-draw="t" data-source="esfSum" data-field="near" data-row="0">—</span><span class="l">Ближайший срок</span></div></div><div data-draw="sc-esfLine"></div><div data-draw="esfList" data-source="accEsf"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/174AaQnp-BV07K283LZxVdbtR27airKerC9JXoPGT060/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
       <details class="kb-fold" id="acc-docs">
         <summary><span class="kb-fold-t">Нехватка документов<small>3310, что не донесли</small></span><span class="kb-fold-v"><span data-draw="v" data-source="docsSum" data-field="left" data-row="0" data-fmt="int"></span> шт.</span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="docsSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Не донесли документов</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="docsSum" data-field="amount" data-row="0">—</span><span class="l">На сумму</span></div><div class="kb-m"><span class="n" data-draw="t" data-source="docsSum" data-field="done" data-row="0">—</span><span class="l">Собрано</span></div></div><div data-draw="docsBar" data-source="accDocs"></div>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="docsSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Не донесли документов</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="docsSum" data-field="amount" data-row="0">—</span><span class="l">На сумму</span></div><div class="kb-m"><span class="n" data-draw="t" data-source="docsSum" data-field="done" data-row="0">—</span><span class="l">Собрано</span></div></div><div data-draw="sc-folders"></div><div data-draw="docsBar" data-source="accDocs"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1LDgmoL5fPl4ADszHwgS0WcXgysO0f0XOJ1Ji1Ekd8qk/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
@@ -574,7 +618,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <div class="kb-h"><h1>АХО</h1><button type="button" class="kb-btn" data-fold-all>Раскрыть всё</button></div>
       <details class="kb-fold" id="aho-rent">
         <summary><span class="kb-fold-t">Аренда<small>«Инфо аренда», в месяц</small></span><span class="kb-fold-v"><span data-draw="v" data-source="rentSum" data-field="out" data-row="0"></span></span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="out" data-row="0">—</span><span class="l">Платим за аренду в месяц</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="own" data-row="0">—</span><span class="l">Из них своей компании Amanat Business</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="other" data-row="0">—</span><span class="l">Прочая аренда</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="inc" data-row="0">—</span><span class="l">Платят нам арендаторы</span></div></div><div data-draw="rentSoon" data-source="ahoRent"></div><div data-draw="rentBar" data-source="ahoRent"></div><div data-draw="rentIn" data-source="ahoRent"></div>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="out" data-row="0">—</span><span class="l">Платим за аренду в месяц</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="own" data-row="0">—</span><span class="l">Из них своей компании Amanat Business</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="other" data-row="0">—</span><span class="l">Прочая аренда</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="inc" data-row="0">—</span><span class="l">Платят нам арендаторы</span></div></div><div data-draw="sc-rentLine"></div><div data-draw="rentSoon" data-source="ahoRent"></div><div data-draw="rentBar" data-source="ahoRent"></div><div data-draw="rentIn" data-source="ahoRent"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/19DFKK0OqsYlC6gneaNt-1HonXm9G3O3GtuRGNH3lNUk/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
@@ -592,7 +636,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       </details>
       <details class="kb-fold" id="aho-car">
         <summary><span class="kb-fold-t">Служебное авто<small>«Бронь служебного авто»</small></span><span class="kb-fold-v"><span data-draw="v" data-source="carSum" data-field="today" data-row="0" data-fmt="int"></span> сегодня</span></summary>
-        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="carSum" data-field="today" data-row="0" data-fmt="int">—</span><span class="l">Поездок сегодня</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="carSum" data-field="next" data-row="0" data-fmt="int">—</span><span class="l">Дальше по брони</span></div></div><div data-draw="carList" data-source="ahoCar"></div>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="carSum" data-field="today" data-row="0" data-fmt="int">—</span><span class="l">Поездок сегодня</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="carSum" data-field="next" data-row="0" data-fmt="int">—</span><span class="l">Дальше по брони</span></div></div><div data-draw="sc-car"></div><div data-draw="carList" data-source="ahoCar"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1vezqxsIn8zrkCyZRiAvV-vcrhz5C11yFsrkKmB9qU50/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
@@ -684,6 +728,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 <script src="runtime.js?v=8"></script>
 <script src="app.js?v=5"></script>
 <script src="depts.js?v=1"></script>
-<script src="pulse.js?v=1"></script>
+<script src="scenes.js?v=1"></script>
+<script src="pulse.js?v=2"></script>
 </body>
 </html>

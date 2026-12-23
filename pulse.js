@@ -127,7 +127,11 @@
       h.append(make('h2', '', NAMES[k]), open); c.append(h);
       const f = make('div', 'kb-facts'); for (const x of of(d.facts, k)) { const a = make('a'); a.href = '#' + x.key; a.append(make('b', '', x.value), make('span', '', x.label)); f.appendChild(a); }
       const g = make('div', 'kb-rings'); g.append(...of(d.rings, k).map(drawRing));
-      c.append(f, g); return c;
+      // Рисунок отдела: виден тем, у кого открыт соответствующий блок.
+      const [need, name] = {hr: ['hr-people', 'people'], acc: ['acc-docs', 'folders'], aho: ['aho-rent', 'house']}[k];
+      const pic = can(need) && window.kbScenes[name]();
+      if (pic) { const w = make('div', 'kb-duo'); w.append(pic, g); c.append(f, w); } else c.append(f, g);
+      return c;
     });
     el.replaceChildren(tabs, card, ...cards);
     window.kbSignals = d.signals; tick();
