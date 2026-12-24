@@ -607,6 +607,40 @@
     el.textContent = 'Платежи по реестру на 7 дней, считая сегодня: ' + money(need) + '. Денег ' + money(acc) + (ok ? ' — хватает, запас ' + money(acc - need) + '.' : ' — не хватает ' + money(need - acc) + '.') + (fx ? ' Ещё ' + fx + ' в валюте, в этот расчёт не входят.' : '');
   });
 
+  // Баланс долгов: четыре итога этого же раздела, новых источников нет. Без любого из них баланс не показываем.
+  const balance = () => {
+    const r = dash.data('recv'), t = dash.data('totals');
+    if (r.status === 'error' || t.status === 'error') return 'нет данных';
+    if (r.status !== 'ok' || t.status !== 'ok' || !r.data.length || !t.data.length) return '';
+    const buy = r.data[0].total, adv = t.data[0].suppliersAdv, got = t.data[0].buyersAdv, owe = t.data[0].weOwe;
+    return {buy, adv, got, owe, plus: buy + adv, minus: got + owe, diff: buy + adv - got - owe, live: buy - owe, asOf: t.data[0].supAsOf};
+  };
+  const signed = (n) => (n > 0 ? '+' : '') + money(n);
+  const whose = (n) => n < 0 ? 'мы должны больше, чем нам' : n > 0 ? 'нам должны больше, чем мы' : 'поровну';
+  dash.draw('balV', (el) => {
+    const b = balance();
+    if (b) el.classList.remove('dash-skeleton');
+    const k = el.dataset.field;
+    el.textContent = typeof b === 'string' ? b || '—' : k === 'diff' || k === 'live' ? signed(b[k]) : k === 'whose' ? whose(b.diff) : money(b[k]);
+    if (k === 'diff') el.classList.toggle('kb-neg', b.diff < 0);
+  });
+  // Полосы двух сторон в одном масштабе: их длину можно сравнивать.
+  dash.draw('balBar', (el) => {
+    const b = balance();
+    el.replaceChildren();
+    if (typeof b === 'string') return;
+    const max = Math.max(b.plus, b.minus);
+    const parts = el.dataset.field === 'plus' ? [['покупатели', b.buy, pal[0]], ['авансы поставщикам', b.adv, '#8cc3a3']]
+      : [['поставщикам', b.owe, pal[2]], ['авансы покупателей', b.got, '#e8c583']];
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const bar = make('div', 'kb-stack-bar'), leg = make('div', 'kb-bal-leg');
+    parts.filter((p) => p[1] > 0).forEach(([label, sum, color]) => {
+      const s = make('span'); s.style.width = sum / max * 100 + '%'; s.style.background = color; s.title = label + ': ' + money(sum); bar.append(s);
+      const l = make('span'), i = make('i'); i.style.background = color; l.append(i, label + ' ', make('b', '', money(sum))); leg.append(l);
+    });
+    el.append(bar, leg);
+  });
+
   dash.draw('t', (el) => {
     const {v} = pick(el);
     el.textContent = v ? String(v) : '';

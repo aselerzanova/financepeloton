@@ -79,8 +79,14 @@ h1,h2,h3,p{margin:0}
 .kb-go-b{display:grid;gap:4px;padding:14px 16px 16px}
 .kb-go-t{font-weight:600;padding-right:34px}
 .kb-go .n{font-size:26px}
-.kb-go-b>[data-need]{display:grid;gap:4px}
-.kb-go-b>[data-need]+[data-need]{margin-top:6px}
+.kb-go-b>[data-need],.kb-go-x{display:grid;gap:4px}
+.kb-go-b>[data-need]+[data-need],.kb-go-x+.kb-go-x{margin-top:6px}
+.kb-neg{color:#a8321c!important}
+.kb-bal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin:16px 0 14px;padding-top:16px;border-top:1px solid var(--line)}
+.kb-bal-row{display:grid;gap:9px;align-content:start}
+.kb-bal-leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.kb-bal-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.kb-bal-leg b{font-weight:500;color:var(--ink,#1c2a22);white-space:nowrap}
 .kb-go i{position:absolute;right:12px;top:122px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--green-d)}
 .dash-skeleton{color:transparent!important;background:linear-gradient(90deg,#e4ece7,#f3f7f5,#e4ece7);border-radius:8px;background-size:200% 100%;animation:sk 1.2s infinite;min-width:5em}
 @keyframes sk{to{background-position:-200% 0}}
@@ -487,7 +493,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         </a>
         <a class="kb-go" href="#debt">
           <svg viewBox="0 0 172 108" aria-hidden="true"><rect x="38" y="30" width="46" height="30" rx="7" fill="#3f7355"/><rect x="88" y="58" width="46" height="30" rx="7" fill="#a9c6b7"/><path d="M92 38h26m-8-7 8 7-8 7" fill="none" stroke="#a8702a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 80H54m8-7-8 7 8 7" fill="none" stroke="#3f7355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 42h18M48 49h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M98 70h18M98 77h11" stroke="#2c5540" stroke-width="3" stroke-linecap="round"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Дебиторка и кредиторка</span><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">должны нам · мы поставщикам: <span data-draw="v" data-source="totals" data-field="weOwe" data-row="0"></span></span></span>
+          <span class="kb-go-b"><span class="kb-go-t">Дебиторка и кредиторка</span><span class="kb-go-x"><span class="n dash-skeleton" data-draw="balV" data-field="plus">—</span><span class="l">должны нам</span></span><span class="kb-go-x"><span class="n dash-skeleton" data-draw="balV" data-field="minus">—</span><span class="l">должны мы · баланс <span data-draw="balV" data-field="diff"></span></span></span></span>
           <i aria-hidden="true">↗</i>
         </a>
       </div>
@@ -578,16 +584,16 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <h1>Займы и обязательства</h1>
       <div class="kb-two">
         <section class="kb-card">
-          <h2>Кредитная линия банка<small>По «Инфо по остаткам денег»</small></h2>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
-          <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
-          <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
-        </section>
-        <section class="kb-card">
-          <h2>Прочая дебиторка по ГК, для сведения<small>Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
+          <h2>Прочая дебиторка по ГК, для сведения<small>Должны нам. Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
           <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
           <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
+        </section>
+        <section class="kb-card">
+          <h2>Займы: кредитная линия банка<small>Должны мы, по «Инфо по остаткам денег»</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
+          <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
+          <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
         </section>
       </div>
     </section>
@@ -611,6 +617,15 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 
     <section class="kb-view" data-view="debt" hidden>
       <h1>Дебиторка, кредиторка, ДДС</h1>
+      <section class="kb-card">
+        <h2>Общий баланс<small>Дебиторка минус кредиторка по группе. Данные 1С <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></small></h2>
+        <div class="kb-m"><span class="n dash-skeleton" data-draw="balV" data-field="diff">—</span><span class="l" data-draw="balV" data-field="whose"></span></div>
+        <div class="kb-bal">
+          <div class="kb-bal-row"><div class="kb-m"><span class="n dash-skeleton" data-draw="balV" data-field="plus">—</span><span class="l">Дебиторка: всего должны нам</span></div><div class="kb-bal-row" data-draw="balBar" data-field="plus"></div></div>
+          <div class="kb-bal-row"><div class="kb-m"><span class="n dash-skeleton" data-draw="balV" data-field="minus">—</span><span class="l">Кредиторка: всего должны мы</span></div><div class="kb-bal-row" data-draw="balBar" data-field="minus"></div></div>
+        </div>
+        <p class="kb-note">Авансы обычно закрываются поставкой, а не деньгами. Без авансов: покупатели должны нам <span data-draw="balV" data-field="buy"></span>, мы поставщикам <span data-draw="balV" data-field="owe"></span>, разница <span data-draw="balV" data-field="live"></span>. Кредит банка и прочая дебиторка по ГК сюда не входят, они в «Займах и обязательствах».</p>
+      </section>
       <div class="kb-two">
         <section class="kb-card">
           <h2>Дебиторка<small>Сколько должны нам</small></h2>
@@ -880,7 +895,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 <script src="access.js?v=8"></script>
 <script src="runtime.js?v=14"></script>
 <script src="links.js?v=2"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=3"></script>
