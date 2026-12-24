@@ -50,7 +50,7 @@ const SOURCES = {
 
 // Какое право открывает какую таблицу.
 const NEED = {
-  cash: ['money', 'debt'], loans: ['money'], gk: ['money'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'],
+  cash: ['money', 'debt'], loans: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'],
   registry: ['pay', 'aho-pay'], uo: ['uo'],
   hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
   accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
@@ -93,7 +93,7 @@ const send = (to, subject, body) => {
 };
 const sessionKey = (s) => 's:' + b64(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
 
-const VERSION = 3;
+const VERSION = 4;
 function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает', version: VERSION}); }
 function doPost(e) {
   try {

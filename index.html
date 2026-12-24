@@ -79,6 +79,8 @@ h1,h2,h3,p{margin:0}
 .kb-go-b{display:grid;gap:4px;padding:14px 16px 16px}
 .kb-go-t{font-weight:600;padding-right:34px}
 .kb-go .n{font-size:26px}
+.kb-go-b>[data-need]{display:grid;gap:4px}
+.kb-go-b>[data-need]+[data-need]{margin-top:6px}
 .kb-go i{position:absolute;right:12px;top:122px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--green-d)}
 .dash-skeleton{color:transparent!important;background:linear-gradient(90deg,#e4ece7,#f3f7f5,#e4ece7);border-radius:8px;background-size:200% 100%;animation:sk 1.2s infinite;min-width:5em}
 @keyframes sk{to{background-position:-200% 0}}
@@ -443,8 +445,8 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     <nav aria-label="Разделы">
       <a href="#overview" data-nav="overview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Обзор</span></a>
       <a href="#pulse" data-nav="pulse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg><span>Пульс отделов</span><span class="kb-badge" id="kb-pulse-n" hidden></span></a><hr>
-      <a href="#money" data-nav="money"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span>Деньги и займы</span></a>
-      <a href="#pay" data-nav="pay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Оплаты</span><span class="kb-badge" data-draw="overdueBadge" hidden></span></a>
+      <a href="#flow" data-nav="flow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span>Деньги и оплаты</span><span class="kb-badge" data-draw="overdueBadge" hidden></span></a>
+      <a href="#loans" data-nav="loans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 4l8 5zM5 20h14M7 9v8M12 9v8M17 9v8"/></svg><span>Займы и обязательства</span></a>
       <a href="#uo" data-nav="uo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg><span>Управленка и прибыль</span></a>
       <a href="#debt" data-nav="debt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Дебиторка, кредиторка, ДДС</span></a><hr>
       <div class="kb-grp"><button type="button" data-group="hr" aria-expanded="false" aria-controls="grp-hr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg><span>Кадры и HR</span><i aria-hidden="true"></i></button>
@@ -468,14 +470,14 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <h1>Обзор</h1>
       <p id="kb-empty" class="kb-cover" hidden>Вам пока не открыт ни один раздел. Сообщите руководителю.</p>
       <div class="kb-cards">
-        <a class="kb-go" href="#money">
+        <a class="kb-go" href="#flow">
           <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M40 62 86 40l46 22-46 22z"/><path fill="#d3e0d9" d="m40 62 46 22v14L40 76z"/><path fill="#bfd3c8" d="m132 62-46 22v14l46-22z"/><path fill="#3f7355" d="m60 48 26-13 26 13-26 13z"/><path fill="#2c5540" d="m60 48 26 13v14L60 62z"/><path fill="#356349" d="m112 48-26 13v14l26-13z"/><path fill="#a8702a" d="m80 51 12-6 8 4-12 6z"/><path fill="#8a5a1e" d="m80 51 8 4v21l-8-4z"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Деньги и займы</span><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">денег на сегодня</span></span>
+          <span class="kb-go-b"><span class="kb-go-t">Деньги и оплаты</span><span data-need="money"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">денег на сегодня</span></span><span data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="l">оплат на сегодня, тенге<span data-draw="payFx" data-field="fx" data-prefix=" · ещё " hidden></span></span></span></span>
           <i aria-hidden="true">↗</i>
         </a>
-        <a class="kb-go" href="#pay">
-          <svg viewBox="0 0 172 108" aria-hidden="true"><rect x="58" y="22" width="50" height="66" rx="7" fill="#fff" stroke="#d3e0d9" transform="rotate(-7 83 55)"/><rect x="62" y="22" width="50" height="66" rx="7" fill="#fff" stroke="#3f7355" stroke-width="1.6"/><path stroke="#a9c6b7" stroke-width="4" stroke-linecap="round" d="M71 37h32M71 49h32M71 61h18"/><circle cx="108" cy="80" r="13" fill="#3f7355"/><path d="m102 80 4.500 4.500 8-8.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Оплаты</span><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="l">оплаты на сегодня, тенге<span data-draw="payFx" data-field="fx" data-prefix=" · ещё " hidden></span></span></span>
+        <a class="kb-go" href="#loans">
+          <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M42 90h88v-7H42z"/><g fill="#3f7355"><rect x="52" y="50" width="11" height="30" rx="2"/><rect x="72" y="50" width="11" height="30" rx="2"/><rect x="92" y="50" width="11" height="30" rx="2"/><rect x="112" y="50" width="11" height="30" rx="2"/></g><path fill="#2c5540" d="M42 46h88L86 20z"/><circle cx="86" cy="36" r="5" fill="#d9efe2"/><circle cx="128" cy="80" r="14" fill="#a8702a"/><path d="M122 80h12m-5-5 5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="kb-go-b"><span class="kb-go-t">Займы и обязательства</span><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">всего вернуть банку, с процентами</span></span>
           <i aria-hidden="true">↗</i>
         </a>
         <a class="kb-go" href="#uo">
@@ -546,20 +548,37 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       </section>
     </section>
 
-    <section class="kb-view" data-view="money" hidden>
-      <h1>Деньги и займы</h1>
+    <section class="kb-view" data-view="flow" hidden>
+      <h1>Деньги и оплаты</h1>
       <section class="kb-card">
-        <h2>Деньги<small>Последний день в «Инфо по остаткам денег»</small></h2>
+        <h2>Сегодня<small><span data-draw="today"></span></small></h2>
         <div class="kb-grid">
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Деньги</span></div>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
+          <div class="kb-m" data-need="money"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Денег на сегодня, последний день в «Инфо по остаткам денег»</span></div>
+          <div class="kb-m" data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="fx" data-prefix="+ " hidden></span><span class="l">Оплат на сегодня в тенге, по мастер-реестру: <span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span> шт.</span></div>
+          <div class="kb-m" data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="unpaid" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="unpaidFx" data-prefix="+ " hidden></span><span class="l">Из них ещё не оплачено</span></div>
         </div>
-        <p class="kb-cover" data-draw="cover" data-source="week"></p>
+        <p class="kb-cover" data-need="money" data-draw="cover" data-source="week"></p>
+        <p class="kb-cover bad" data-need="pay" data-draw="overdue" hidden></p>
       </section>
       <div class="kb-two">
+        <section class="kb-card" data-need="pay">
+          <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
+          <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
+          <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>. Валютные платежи показаны отдельно, без пересчёта в тенге.</p>
+        </section>
+        <section class="kb-card" data-need="money">
+          <h2>Где деньги<small>«Инфо по остаткам денег»</small></h2>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
+          <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="kb-view" data-view="loans" hidden>
+      <h1>Займы и обязательства</h1>
+      <div class="kb-two">
         <section class="kb-card">
-          <h2>Займы и обязательства<small>Кредитная линия банка, по «Инфо по остаткам денег»</small></h2>
+          <h2>Кредитная линия банка<small>По «Инфо по остаткам денег»</small></h2>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
           <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
           <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
@@ -569,24 +588,6 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
           <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
           <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
-        </section>
-      </div>
-    </section>
-
-    <section class="kb-view" data-view="pay" hidden>
-      <h1>Оплаты</h1>
-      <div class="kb-two">
-        <section class="kb-card">
-          <h2>Оплаты на сегодня<small>Мастер-реестр, <span data-draw="today"></span></small></h2>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="fx" data-prefix="+ " hidden></span><span class="l">Всего на сегодня в тенге</span></div>
-          <p class="kb-note">Платежей в реестре на сегодня: <span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span>. Не оплачено: <span data-draw="v" data-source="payToday" data-field="unpaid" data-row="0"></span><span data-draw="payFx" data-field="unpaidFx" data-prefix=" и " hidden></span>.</p>
-          <p class="kb-cover bad" data-draw="overdue" hidden></p>
-          <p class="kb-cover" data-need="money" data-draw="cover" data-source="week"></p>
-          <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>. Валютные платежи показаны отдельно, без пересчёта в тенге.</p>
-        </section>
-        <section class="kb-card">
-          <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
-          <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
         </section>
       </div>
     </section>
@@ -835,12 +836,15 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 </div>
 <div id="kb-print"></div>
 <script>
-// Переключение разделов по адресу (#money, #pay …).
+// Переключение разделов по адресу (#flow, #loans …).
 (function () {
   const views = [...document.querySelectorAll('[data-view]')], links = [...document.querySelectorAll('[data-nav]')];
   const groups = [...document.querySelectorAll('[data-group]')];
   const setGroup = (b, open) => { b.setAttribute('aria-expanded', open); document.getElementById(b.getAttribute('aria-controls')).hidden = !open; };
   const show = () => {
+    // Старые адреса «Деньги и займы» и «Оплаты» ведут в общий раздел.
+    const old = {money: 'flow', pay: 'flow'}[location.hash.slice(1)];
+    if (old) history.replaceState(null, '', '#' + old);
     const want = location.hash.slice(1);
     // Адрес может вести на раздел (#hr) или сразу на блок внутри него (#hr-leave).
     const can = (key) => !window.kbAccess || window.kbAccess.can(key);
@@ -873,7 +877,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=7"></script>
+<script src="access.js?v=8"></script>
 <script src="runtime.js?v=14"></script>
 <script src="links.js?v=2"></script>
 <script src="app.js?v=7"></script>

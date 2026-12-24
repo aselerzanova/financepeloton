@@ -2,7 +2,7 @@
 // Здесь права только убирают лишнее с экрана. Сами данные закрывает сервер: server/Code.gs.
 (function () {
   const RIGHTS = [
-    {group: 'Финансы', items: [['money', 'Деньги и займы'], ['pay', 'Оплаты'], ['uo', 'Управленка и прибыль'], ['debt', 'Дебиторка, кредиторка, ДДС'], ['gravix', 'GravIX'], ['regimes', 'Режимы контрагентов'], ['companies', 'Компании'], ['tables', 'Рабочие таблицы']]},
+    {group: 'Финансы', items: [['money', 'Деньги'], ['pay', 'Оплаты'], ['loans', 'Займы и обязательства'], ['uo', 'Управленка и прибыль'], ['debt', 'Дебиторка, кредиторка, ДДС'], ['gravix', 'GravIX'], ['regimes', 'Режимы контрагентов'], ['companies', 'Компании'], ['tables', 'Рабочие таблицы']]},
     {group: 'Кадры и HR', items: [['hr-people', 'Сотрудники'], ['hr-pay', 'Фонд оплаты труда'], ['hr-leave', 'Отпуска'], ['hr-left', 'Увольнения'], ['hr-trips', 'Командировки']]},
     {group: 'Бухгалтерия', items: [['acc-pay', 'Платежи отдела'], ['acc-kpn', 'КПН 2026'], ['acc-esf', 'ЭСФ'], ['acc-docs', 'Нехватка документов'], ['acc-notes', 'Уведомления'], ['acc-tasks', 'Список дел'], ['acc-errors', 'Замечания']]},
     {group: 'АХО', items: [['aho-rent', 'Аренда'], ['aho-pay', 'Платежи АХО'], ['aho-assets', 'Основные средства'], ['aho-car', 'Служебное авто']]}
@@ -12,11 +12,11 @@
     client: 'Отдел клиентских отношений', tender: 'Тендерный отдел', project: 'Проектный отдел', reg: 'Отдел регистрации', market: 'Отдел маркетинга', law: 'Юридический отдел',
     ktp: 'Отдел КТП', service: 'Сервисная группа', eng: 'Инженерный отдел'};
   // Должен совпадать с NEED в server/Code.gs.
-  const NEED = {cash: ['money', 'debt'], loans: ['money'], gk: ['money'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
+  const NEED = {cash: ['money', 'debt'], loans: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
     hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
     accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
     ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'], coInfo: ['companies'], coDocs: ['companies'], gravix: ['gravix'], regimes: ['regimes']};
-  const SENSITIVE = ['money', 'gravix', 'companies', 'uo', 'debt', 'acc-kpn', 'hr-pay'];
+  const SENSITIVE = ['money', 'loans', 'gravix', 'companies', 'uo', 'debt', 'acc-kpn', 'hr-pay'];
   const $ = (id) => document.getElementById(id);
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
@@ -26,6 +26,7 @@
     if (key === 'overview') return true;
     if (key === 'access') return owner && !now;
     if (!now) return true;
+    if (key === 'flow') return now.includes('money') || now.includes('pay'); // «Деньги и оплаты»: внутри каждый блок закрыт своим правом
     if (key === 'pulse') return now.some((r) => /^(hr|acc|aho)-/.test(r));
     return now.includes(key) || now.some((r) => r.startsWith(key + '-'));
   };
@@ -138,7 +139,7 @@
 
   const draw = () => {
     const users = base ? base.users : [], depts = Object.fromEntries(Object.keys(DEPTS).map((k) => [k, rightsBy(k)]));
-    $('kb-acc-update').hidden = !base || base.version >= 3;
+    $('kb-acc-update').hidden = !base || base.version >= 4;
     hint();
     $('kb-dept-rights').replaceChildren(...Object.entries(DEPTS).map(([k, t]) => {
       const d = make('details', 'kb-row'), s = make('summary'), n = users.filter((u) => u.dept === k && !u.off).length;
