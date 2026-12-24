@@ -600,10 +600,12 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
         </section>
         <section class="kb-card">
-          <h2>Займы: кредитная линия банка<small>Должны мы, по «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1324452597#gid=1324452597" target="_blank" rel="noopener">Инфо по остаткам денег</a>»</small></h2>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
+          <h2>Займы<small>Должны мы, по «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1905604055#gid=1905604055" target="_blank" rel="noopener">Инфо по остаткам денег</a>»</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графикам</span></div>
           <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
-          <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
+          <p class="kb-note">Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>. До конца года по графикам: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>.</p>
+          <p class="kb-note"><a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1324452597#gid=1324452597" target="_blank" rel="noopener">Кредитная линия, Pharmix</a>: вернуть <span data-draw="v" data-source="loanSum" data-field="kl" data-row="0"></span>. Лимит <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>.</p>
+          <p class="kb-note"><a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1328959895#gid=1328959895" target="_blank" rel="noopener">Кредит Amanat на покупку офисов</a>: вернуть <span data-draw="v" data-source="loanSum" data-field="ab" data-row="0"></span>. Взяли <span data-draw="v" data-source="loanSum" data-field="abAmount" data-row="0"></span> под <span data-draw="t" data-source="loanSum" data-field="abRate" data-row="0"></span> годовых, последний платёж <span data-draw="t" data-source="loanSum" data-field="abLast" data-row="0"></span>.</p>
         </section>
       </div>
     </section>
@@ -902,10 +904,10 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=9"></script>
-<script src="runtime.js?v=15"></script>
+<script src="access.js?v=10"></script>
+<script src="runtime.js?v=16"></script>
 <script src="links.js?v=2"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=3"></script>

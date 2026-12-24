@@ -31,6 +31,22 @@
     }
   });
 
+  dash.loader('loansAb', {
+    description: 'Кредит Amanat: сумма, ставка и график платежей (№, дата, ОД, %, всего).',
+    fn: ({answer}) => {
+      const num = (s) => { const n = Number(String(s ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+      const rows = [], sum = {kind: 'sum', date: '', amount: 0, rate: ''};
+      for (const r of (answer && answer.values) || []) {
+        const a = String(r[0] || '').trim(), m = String(r[1] || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+        if (/^сумма займа/i.test(a)) sum.amount = num(r[2]);
+        else if (/^ставка/i.test(a)) sum.rate = String(r[2] || '').trim();
+        else if (m) rows.push({kind: 'pay', date: m[3] + '-' + m[2] + '-' + m[1], od: num(r[2]), pct: num(r[3]), total: num(r[4])});
+      }
+      if (!rows.length) throw new Error('не нашёлся график платежей Amanat');
+      return {columns: ['kind', 'date', 'od', 'pct', 'total', 'amount', 'rate'], rows: [...rows, sum]};
+    }
+  });
+
   const ktdt = {
     description: 'Находит последнюю дату перед колонкой «Акт сверки 2026» и берёт её Дт и Кт по каждому контрагенту; название компании протягивается вниз.',
     fn: ({answer}) => {
@@ -271,17 +287,21 @@
   });
 
   dash.calc('loanSum', {
-    title: 'Обязательства по кредитной линии',
-    description: 'Освоено (ОД), проценты по графику, всего; лимит и свободный остаток; ближайшие платежи с сегодняшнего дня.',
-    inputs: ['loans'],
-    fn: (loans) => {
-      const s = loans.find((r) => r.kind === 'sum') || {};
+    title: 'Займы: сколько вернуть банку',
+    description: 'Кредитная линия: освоено и проценты из строки «Итого». Кредит Amanat: платежи по графику с сегодняшнего дня. Ближайшие платежи общие.',
+    inputs: ['loans', 'loansAb'],
+    fn: (loans, amanat) => {
+      const s = loans.find((r) => r.kind === 'sum') || {}, ab = amanat.find((r) => r.kind === 'sum') || {};
       const d = new Date(), p = (x) => String(x).padStart(2, '0'), today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-      const next = loans.filter((r) => r.kind === 'pay' && r.date >= today).sort((a, b) => a.date < b.date ? -1 : 1);
+      const ahead = (rows) => rows.filter((r) => r.kind === 'pay' && r.date >= today), abRows = ahead(amanat);
+      const add = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
+      const next = [...ahead(loans).map((r) => ({...r, who: 'кредитная линия'})), ...abRows.map((r) => ({...r, who: 'Amanat'}))].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       const fmt = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
-      const in2026 = next.filter((r) => r.date <= d.getFullYear() + '-12-31').reduce((a, r) => a + r.total, 0);
-      return [{od: s.od || 0, pct: s.pct || 0, total: s.total || 0, limit: s.limit || 0, free: s.free || 0, in2026,
-        nextText: next.slice(0, 3).map((r) => fmt(r.date) + ' — ' + money(r.total)).join(' · ')}];
+      const kl = s.total || 0, abOd = add(abRows, 'od'), abPct = add(abRows, 'pct');
+      return [{od: s.od || 0, pct: s.pct || 0, kl, limit: s.limit || 0, free: s.free || 0, abOd, abPct, ab: abOd + abPct, abAmount: ab.amount || 0, abRate: ab.rate || '',
+        abLast: abRows.length ? fmt(abRows.map((r) => r.date).sort().pop()) : '', total: kl + abOd + abPct,
+        in2026: add(next.filter((r) => r.date <= d.getFullYear() + '-12-31'), 'total'),
+        nextText: next.slice(0, 3).map((r) => fmt(r.date) + ' — ' + money(r.total) + ' (' + r.who + ')').join(' · ')}];
     }
   });
 
@@ -597,7 +617,8 @@
   stack('supAdvBar', 'supAdv', (rows) => rows.filter((r) => r.cat).map((r, i) => ({label: r.label, note: r.note, amount: r.amount, color: pal[i]})),
     (rows) => ({title: 'Подрядчики стройки и крупные текущие поставщики — раскрыть', items: rows.filter((r) => r.grp).map((r) => ({label: (r.grp === 2 ? 'стройка: ' : '') + r.label, note: r.note, amount: r.amount}))}));
   stack('gkBar', 'otherRecv', (rows) => rows.filter((r) => r.n !== 99).map((r, i) => ({label: r.label, note: '', amount: r.amount, color: pal[i]})));
-  stack('loanBar', 'loanSum', (rows) => rows.length ? [{label: 'Основной долг (освоено)', note: '', amount: rows[0].od, color: pal[0]}, {label: 'Проценты по графику', note: '', amount: rows[0].pct, color: pal[2]}] : []);
+  stack('loanBar', 'loanSum', (rows) => rows.length ? [{label: 'Кредитная линия: основной долг', note: '', amount: rows[0].od, color: pal[0]}, {label: 'Кредитная линия: проценты', note: '', amount: rows[0].pct, color: pal[2]},
+    {label: 'Amanat: основной долг', note: '', amount: rows[0].abOd, color: pal[3]}, {label: 'Amanat: проценты', note: '', amount: rows[0].abPct, color: pal[4]}] : []);
   dash.draw('cover', (el) => {
     const w = dash.data('week');
     el.classList.remove('ok', 'bad');

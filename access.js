@@ -12,7 +12,7 @@
     client: 'Отдел клиентских отношений', tender: 'Тендерный отдел', project: 'Проектный отдел', reg: 'Отдел регистрации', market: 'Отдел маркетинга', law: 'Юридический отдел',
     ktp: 'Отдел КТП', service: 'Сервисная группа', eng: 'Инженерный отдел'};
   // Должен совпадать с NEED в server/Code.gs.
-  const NEED = {cash: ['money', 'debt'], loans: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
+  const NEED = {cash: ['money', 'debt'], loans: ['loans'], loansAb: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
     hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
     accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
     ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'], coInfo: ['companies'], coDocs: ['companies'], gravix: ['gravix'], regimes: ['regimes']};
@@ -139,7 +139,7 @@
 
   const draw = () => {
     const users = base ? base.users : [], depts = Object.fromEntries(Object.keys(DEPTS).map((k) => [k, rightsBy(k)]));
-    $('kb-acc-update').hidden = !base || base.version >= 5;
+    $('kb-acc-update').hidden = !base || base.version >= 6;
     hint();
     $('kb-dept-rights').replaceChildren(...Object.entries(DEPTS).map(([k, t]) => {
       const d = make('details', 'kb-row'), s = make('summary'), n = users.filter((u) => u.dept === k && !u.off).length;

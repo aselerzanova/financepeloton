@@ -4,6 +4,7 @@
   const SOURCES = {
     cash: {title: 'Кабинет', type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
     loans: {title: 'Инфо по остаткам денег', type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Pharmix график погашения'!A1:E80", gid: 1324452597},
+    loansAb: {title: 'Инфо по остаткам денег, кредит Amanat', type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Amanat График погашения'!A1:F80", gid: 1328959895},
     suppliers: {title: 'КТ/ДТ поставщики', type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
     buyers: {title: 'КТ/ДТ покупатели', type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
     rto: {title: 'РТО клиентского отдела', type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},

@@ -9,6 +9,7 @@ const SITE = 'https://aselerzanova.github.io/financepeloton/';
 const SOURCES = {
   cash: {type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
   loans: {type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Pharmix график погашения'!A1:E80", gid: 1324452597},
+  loansAb: {type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Amanat График погашения'!A1:F80", gid: 1328959895},
   suppliers: {type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
   buyers: {type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
   rto: {type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},
@@ -50,7 +51,7 @@ const SOURCES = {
 
 // Какое право открывает какую таблицу.
 const NEED = {
-  cash: ['money', 'debt'], loans: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'],
+  cash: ['money', 'debt'], loans: ['loans'], loansAb: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'],
   registry: ['pay', 'aho-pay'], uo: ['uo'],
   hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
   accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
@@ -93,7 +94,7 @@ const send = (to, subject, body) => {
 };
 const sessionKey = (s) => 's:' + b64(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
 
-const VERSION = 5;
+const VERSION = 6;
 function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает', version: VERSION}); }
 function doPost(e) {
   try {
