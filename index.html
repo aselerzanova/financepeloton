@@ -132,6 +132,15 @@ h1,h2,h3,p{margin:0}
 .kb-tl-row.peak .kb-tl-chip{box-shadow:0 0 0 2px #c98500}
 .kb-tl-top{display:flex;align-items:baseline;gap:8px}
 .kb-tl-ar{display:none}
+.kb-src{color:var(--green-d);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.kb-src:hover{color:var(--green)}
+.kb-tl summary{list-style:none;color:inherit;font-weight:400;border-radius:14px}
+.kb-tl summary::-webkit-details-marker{display:none}
+.kb-tl summary:hover .kb-tl-more{text-decoration:underline}
+.kb-tl-more{font-size:12.5px;font-weight:500;color:var(--green-d);margin-top:3px}
+.kb-tl-more::before{content:'Показать платежи'}
+.kb-tl details[open] .kb-tl-more::before{content:'Скрыть платежи'}
+.kb-pays ul{max-height:420px;overflow:auto;padding-right:8px}
 .kb-tl-top strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .kb-tl-fx{font-weight:600;font-size:14px;color:var(--green-d);font-variant-numeric:tabular-nums}
 .kb-tl-when{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
@@ -556,26 +565,27 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 
     <section class="kb-view" data-view="flow" hidden>
       <h1>Деньги и оплаты</h1>
-      <section class="kb-card">
-        <h2>Сегодня<small><span data-draw="today"></span></small></h2>
+      <section class="kb-card" data-need="money">
+        <h2>Деньги<small>Последний день в «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=492464701#gid=492464701" target="_blank" rel="noopener">Инфо по остаткам денег</a>»</small></h2>
         <div class="kb-grid">
-          <div class="kb-m" data-need="money"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Денег на сегодня, последний день в «Инфо по остаткам денег»</span></div>
-          <div class="kb-m" data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="fx" data-prefix="+ " hidden></span><span class="l">Оплат на сегодня в тенге, по мастер-реестру: <span data-draw="v" data-source="payToday" data-field="count" data-row="0" data-fmt="int"></span> шт.</span></div>
-          <div class="kb-m" data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="unpaid" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="unpaidFx" data-prefix="+ " hidden></span><span class="l">Из них ещё не оплачено</span></div>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">Денег на сегодня</span></div>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
         </div>
         <p class="kb-cover" data-need="money" data-draw="cover" data-source="week"></p>
-        <p class="kb-cover bad" data-need="pay" data-draw="overdue" hidden></p>
       </section>
-      <div class="kb-two">
-        <section class="kb-card" data-need="pay">
-          <h2>Ближайшие оплаты<small>По дням, из мастер-реестра</small></h2>
-          <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
+      <div class="kb-two" data-need="pay">
+        <section class="kb-card">
+          <h2>Оплаты на сегодня<small><a class="kb-src" data-draw="regLink" target="_blank" rel="noopener">Мастер-реестр</a>, <span data-draw="today"></span></small></h2>
+          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="kb-fx" data-draw="payFx" data-field="fx" data-prefix="+ " hidden></span><span class="l">Всего на сегодня в тенге</span></div>
+          <div data-draw="todayPays" hidden></div>
+          <p class="kb-cover bad" data-draw="overdue" hidden></p>
+          <div data-draw="latePays" hidden></div>
           <p class="kb-note">Платежи между нашими компаниями не учитываются<span data-draw="internal"></span>. Валютные платежи показаны отдельно, без пересчёта в тенге.</p>
         </section>
-        <section class="kb-card" data-need="money">
-          <h2>Где деньги<small>«Инфо по остаткам денег»</small></h2>
-          <div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=accounts">—</span><span class="l">Остатки по всем счетам, вместе с депозитами</span></div>
-          <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=kl">—</span><span class="l">Свободные средства по кредитной линии: можем взять</span></div>
+        <section class="kb-card">
+          <h2>Ближайшие оплаты<small>По дням, из <a class="kb-src" data-draw="regLink" target="_blank" rel="noopener">мастер-реестра</a>, на 7 дней. Нажмите на день, чтобы увидеть платежи</small></h2>
+          <div class="kb-tl" data-draw="upcomingTl" data-source="upcoming"></div>
         </section>
       </div>
     </section>
@@ -590,7 +600,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
         </section>
         <section class="kb-card">
-          <h2>Займы: кредитная линия банка<small>Должны мы, по «Инфо по остаткам денег»</small></h2>
+          <h2>Займы: кредитная линия банка<small>Должны мы, по «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1324452597#gid=1324452597" target="_blank" rel="noopener">Инфо по остаткам денег</a>»</small></h2>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
           <div class="kb-stack" data-draw="loanBar" data-source="loanSum"></div>
           <p class="kb-note">Лимит кредитной линии <span data-draw="v" data-source="loanSum" data-field="limit" data-row="0"></span>, свободно ещё <span data-draw="v" data-source="loanSum" data-field="free" data-row="0"></span>. До конца года по графику: <span data-draw="v" data-source="loanSum" data-field="in2026" data-row="0"></span>. Ближайшие платежи: <span data-draw="t" data-source="loanSum" data-field="nextText" data-row="0"></span>.</p>
@@ -631,7 +641,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <h2>Дебиторка<small>Сколько должны нам</small></h2>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="recv" data-field="total" data-row="0">—</span><span class="l">Дебиторка по покупателям: покупатели 2025, заказчики проектов 2026, сервисники</span></div>
           <div class="kb-stack" data-draw="recvBar" data-source="recvParts"></div>
-          <p class="kb-note">Ещё не реализованные проекты 2026 придут по плану: <span data-draw="v" data-source="cash" data-field="value" data-where="key=unreal"></span>. 2025 год — из «Инфо по остаткам денег», проекты 2026 — из РТО клиентского отдела, сервисники — Дт 1210 из 1С.</p>
+          <p class="kb-note">Ещё не реализованные проекты 2026 придут по плану: <span data-draw="v" data-source="cash" data-field="value" data-where="key=unreal"></span>. 2025 год — из «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit" target="_blank" rel="noopener">Инфо по остаткам денег</a>», проекты 2026 — из РТО клиентского отдела, сервисники — Дт 1210 из 1С.</p>
           <div class="kb-m kb-gap"><span class="n dash-skeleton" data-draw="v" data-source="totals" data-field="suppliersAdv" data-row="0">—</span><span class="l">Дебиторка по поставщикам: авансы выданные, Дт 1710 · <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></span></div>
           <div class="kb-stack" data-draw="supAdvBar" data-source="supAdv"></div>
         </section>
@@ -895,7 +905,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 <script src="access.js?v=8"></script>
 <script src="runtime.js?v=14"></script>
 <script src="links.js?v=2"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=3"></script>

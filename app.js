@@ -353,7 +353,8 @@
         lateCount: late.length,
         lateSum: sumKzt(late),
         lateFx: sumFx(late),
-        internalSum: sumKzt(intToday)
+        internalSum: sumKzt(intToday),
+        rows: t, late
       }];
     }
   });
@@ -375,19 +376,21 @@
 
   dash.calc('upcoming', {
     title: 'Ближайшие оплаты по дням',
-    description: 'Строки мастер-реестра с сегодняшнего дня без внутренних оборотов, сгруппированные по дате оплаты.',
+    description: 'Строки мастер-реестра на 7 дней, считая сегодняшний, без внутренних оборотов, сгруппированные по дате оплаты.',
     inputs: ['registry'],
     fn: (all) => {
       const registry = all.filter((r) => !r.internal);
       const d = new Date(), p = (x) => String(x).padStart(2, '0');
       const today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      const e = new Date(d); e.setDate(e.getDate() + 6);
+      const to = e.getFullYear() + '-' + p(e.getMonth() + 1) + '-' + p(e.getDate());
       const by = new Map();
       for (const r of registry) {
-        if (r.date < today) continue;
+        if (r.date < today || r.date > to) continue;
         const g = by.get(r.date) || {date: r.date, rows: []};
         g.rows.push(r); by.set(r.date, g);
       }
-      return [...by.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8).map((g) => {
+      return [...by.values()].sort((a, b) => a.date < b.date ? -1 : 1).map((g) => {
         const [y, m, dd] = g.date.split('-');
         return {date: g.date, label: (g.date === today ? 'Сегодня, ' : '') + dd + '.' + m + '.' + y, count: g.rows.length, sum: sumKzt(g.rows), fx: sumFx(g.rows), rows: g.rows};
       });
@@ -697,11 +700,40 @@
       if (bar && r.n !== 99) { const td = tr.cells[tr.cells.length - 1]; const b = document.createElement('div'); b.className = 'kb-bar'; b.style.width = Math.max(2, Math.round((Number(r.amount) || 0) / max * 100)) + '%'; td.appendChild(b); }
     }
   });
+  // Платежи строками мастер-реестра: нажатие открывает эту строку в Google Таблице.
+  const payRows = (rows, withDate) => {
+    const ul = document.createElement('ul');
+    for (const r of [...rows].sort((a, b) => b.amount - a.amount)) {
+      const li = document.createElement('li'), a = document.createElement('a'), sm = document.createElement('small'), b = document.createElement('b');
+      const no = r.status.trim().toUpperCase() === 'НЕТ';
+      a.href = window.kbLink.row('registry', r.at); a.target = '_blank'; a.rel = 'noopener'; a.title = 'Открыть строку в мастер-реестре';
+      a.textContent = r.recipient || 'Без получателя';
+      sm.textContent = [withDate && r.date.split('-').reverse().join('.'), r.company, r.article, no ? 'не оплачено' : r.status].filter(Boolean).join(' · ');
+      a.append(sm);
+      b.textContent = isKzt(r) ? money(r.amount) : r.amount.toLocaleString('ru-RU') + ' ' + r.currency.trim().toUpperCase();
+      li.append(a, b); ul.append(li);
+    }
+    return ul;
+  };
+  const payList = (name, title, key, withDate) => dash.draw(name, (el) => {
+    const g = dash.data('payToday'), rows = g.status === 'ok' && g.data[0] ? g.data[0][key] : [];
+    const was = el.querySelector('details'), open = !!was && was.open;
+    el.replaceChildren(); el.hidden = !rows.length;
+    if (!rows.length) return;
+    const d = document.createElement('details'), su = document.createElement('summary');
+    d.className = 'kb-list kb-pays'; d.open = open; su.textContent = title + ' (' + rows.length + ')';
+    d.append(su, payRows(rows, withDate)); el.append(d);
+  });
+  payList('todayPays', 'Платежи на сегодня', 'rows');
+  payList('latePays', 'Просроченные платежи', 'late', true);
+  dash.draw('regLink', (el) => { el.href = window.kbLink.row('registry'); });
+
   dash.draw('upcomingTl', (el) => {
+    const opened = new Set([...el.querySelectorAll('details[open]')].map((x) => x.dataset.date));
     const g = dash.data('upcoming');
     if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'нет данных' : ''; return; }
     el.replaceChildren();
-    if (!g.data.length) { el.textContent = 'В реестре нет оплат с сегодняшнего дня.'; return; }
+    if (!g.data.length) { el.textContent = 'На ближайшие 7 дней оплат в реестре нет.'; return; }
     const mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     const wd = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
     const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -713,7 +745,7 @@
       const [y, m, d] = r.date.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       const days = Math.round((dt - now) / 864e5);
-      const row = document.createElement('div'); row.className = 'kb-tl-row' + (days === 0 ? ' today' : '') + (r.sum === max && max > 0 && g.data.length > 1 ? ' peak' : '');
+      const row = document.createElement('summary'); row.className = 'kb-tl-row' + (days === 0 ? ' today' : '') + (r.sum === max && max > 0 && g.data.length > 1 ? ' peak' : '');
       const chip = document.createElement('div'); chip.className = 'kb-tl-chip';
       const dn = document.createElement('b'); dn.textContent = d;
       const mn = document.createElement('span'); mn.textContent = mon[m - 1] + ', ' + wd[dt.getDay()];
@@ -733,10 +765,12 @@
       body.append(top);
       if (fx.textContent) body.append(fx);
       body.append(bar, meta);
-      row.append(chip, body); el.appendChild(row);
+      const more = document.createElement('div'); more.className = 'kb-tl-more'; body.append(more);
+      const det = document.createElement('details'); det.className = 'kb-list kb-pays'; det.dataset.date = r.date; det.open = opened.has(r.date);
+      row.append(chip, body); det.append(row, payRows(r.rows)); el.appendChild(det);
     }
     const ft = document.createElement('div'); ft.className = 'kb-tl-foot';
-    ft.textContent = 'Всего по ' + g.data.length + ' дн.: ' + money(total) + (totalFx ? ' и ' + totalFx : '');
+    ft.textContent = 'Всего за 7 дней: ' + money(total) + (totalFx ? ' и ' + totalFx : '');
     el.appendChild(ft);
   });
 
