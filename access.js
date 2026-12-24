@@ -139,7 +139,7 @@
 
   const draw = () => {
     const users = base ? base.users : [], depts = Object.fromEntries(Object.keys(DEPTS).map((k) => [k, rightsBy(k)]));
-    $('kb-acc-update').hidden = !base || base.version >= 4;
+    $('kb-acc-update').hidden = !base || base.version >= 5;
     hint();
     $('kb-dept-rights').replaceChildren(...Object.entries(DEPTS).map(([k, t]) => {
       const d = make('details', 'kb-row'), s = make('summary'), n = users.filter((u) => u.dept === k && !u.off).length;

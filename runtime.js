@@ -1,12 +1,13 @@
 // Загрузка данных из Google таблиц под аккаунтом вошедшего человека и отрисовка кабинета.
 (function () {
+  // gid — постоянный номер листа: по нему находим лист, если его переименовали.
   const SOURCES = {
     cash: {title: 'Кабинет', type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
-    loans: {title: 'Инфо по остаткам денег', type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'остатки по ОД и %'!A1:E80"},
+    loans: {title: 'Инфо по остаткам денег', type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Pharmix график погашения'!A1:E80", gid: 1324452597},
     suppliers: {title: 'КТ/ДТ поставщики', type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
     buyers: {title: 'КТ/ДТ покупатели', type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
     rto: {title: 'РТО клиентского отдела', type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},
-    registry: {title: 'Мастер-реестр', type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000"},
+    registry: {title: 'Мастер-реестр', type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000", gid: 2069149113},
     uo: {title: 'Управленка v9', type: 'grid', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', ranges: ["'УО 2026'!B1:B1300", "'УО 2026'!O1:O1300"],
       fields: 'sheets.data.rowData.values.formattedValue'},
     gk: {title: 'ГК 2026', type: 'grid', id: '1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs',
@@ -66,6 +67,7 @@
       const t = await r.text();
       let why = '';
       try { why = (JSON.parse(t).error || {}).message || ''; } catch (e) {}
+      if (r.status === 400 && /Unable to parse range/i.test(why)) { const e = new Error('не нашёлся лист ' + why.replace(/^.*range:\s*/i, '').replace(/!.*$/, '') + ', его переименовали или удалили'); e.noSheet = true; throw e; }
       if (r.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(t)) throw new Error('в Google Cloud не включён Google Sheets API для этого входа');
       if (r.status === 403 && /insufficient|scope/i.test(t)) throw new Error('при входе не дано разрешение на просмотр таблиц');
       throw new Error(r.status === 403 ? 'нет доступа к таблице' + (why ? ' (' + why.slice(0, 90) + ')' : '') : r.status + ' ' + t.slice(0, 120));
@@ -92,7 +94,16 @@
   const fetchSource = (s, name) => {
     if (session) { const s0 = session; return slot(() => call({action: 'data', session: s0, source: name})); }
     const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + s.id;
-    if (s.type === 'values') return api(base + '/values/' + encodeURIComponent(s.range));
+    if (s.type === 'values') {
+      const read = (range) => api(base + '/values/' + encodeURIComponent(range));
+      return read(s.range).catch(async (e) => {
+        if (!e.noSheet || s.gid === undefined) throw e;
+        const list = (await api(base + '?fields=' + encodeURIComponent('sheets.properties(sheetId,title)'))).sheets || [];
+        const now = list.find((x) => x.properties.sheetId === s.gid);
+        if (!now) throw e;
+        return read("'" + now.properties.title.replace(/'/g, "''") + "'" + s.range.slice(s.range.lastIndexOf('!')));
+      });
+    }
     if (s.type === 'batch') return api(base + '/values:batchGet?' + s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&')).then((a) => (a.valueRanges || []).map((x) => x.values || []));
     const q = s.ranges.map((r) => 'ranges=' + encodeURIComponent(r)).join('&');
     return api(base + '?includeGridData=true&' + q + '&fields=' + encodeURIComponent(s.fields));

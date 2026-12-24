@@ -8,11 +8,11 @@ const SITE = 'https://aselerzanova.github.io/financepeloton/';
 // Список таблиц должен совпадать со списком в runtime.js.
 const SOURCES = {
   cash: {type: 'values', id: '1x-BqhWSvrlOHxNljWxfIr2U24TyHPa9KY7wFotwLjQY', range: "'Кабинет'!A5:D16"},
-  loans: {type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'остатки по ОД и %'!A1:E80"},
+  loans: {type: 'values', id: '10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A', range: "'Pharmix график погашения'!A1:E80", gid: 1324452597},
   suppliers: {type: 'values', id: '1QudFnVt1vIDmutNxOFUgs0OQVWcKNyQzTrCv1jMdGC8', range: "'Свод по поставщикам'"},
   buyers: {type: 'values', id: '14xBK-j_TgsTcEYOv0T6_u_W8Nvx97sDm5U35oVkTGPo', range: "'Свод по покупателям'"},
   rto: {type: 'values', id: '1S6kccJ2VaPAULzq0h8EWWnehi0qHXViRDYQcGfqAmxM', range: "'РТ КО'!A1:AD1013"},
-  registry: {type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000"},
+  registry: {type: 'values', id: '14UJ36Oql1CUnDGBMc81zJhT8T6USwXC7heyGzTeHJL4', range: "'Реестр'!A1:O2000", gid: 2069149113},
   uo: {type: 'grid', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', ranges: ["'УО 2026'!B1:B1300", "'УО 2026'!O1:O1300"],
     fields: 'sheets.data.rowData.values.formattedValue'},
   gk: {type: 'grid', id: '1E9YLVhXZuT4rBF1PGmRC_QabHb_oAJZLGTw-NJB4qUs',
@@ -93,7 +93,7 @@ const send = (to, subject, body) => {
 };
 const sessionKey = (s) => 's:' + b64(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
 
-const VERSION = 4;
+const VERSION = 5;
 function doGet() { return reply({ok: true, name: 'Сервер доступа кабинета работает', version: VERSION}); }
 function doPost(e) {
   try {
@@ -206,7 +206,16 @@ const ACTIONS = {
 
 function load(s) {
   if (typeof Sheets === 'undefined') fail('В проекте Apps Script не добавлен сервис Google Sheets API', 'setup');
-  if (s.type === 'values') return Sheets.Spreadsheets.Values.get(s.id, s.range);
+  if (s.type === 'values') {
+    try { return Sheets.Spreadsheets.Values.get(s.id, s.range); }
+    catch (e) {
+      // Лист переименовали: находим его по постоянному номеру.
+      if (s.gid === undefined || !/Unable to parse range/i.test(String(e && e.message))) throw e;
+      const now = (Sheets.Spreadsheets.get(s.id, {fields: 'sheets.properties(sheetId,title)'}).sheets || []).find((x) => x.properties.sheetId === s.gid);
+      if (!now) throw e;
+      return Sheets.Spreadsheets.Values.get(s.id, "'" + now.properties.title.replace(/'/g, "''") + "'" + s.range.slice(s.range.lastIndexOf('!')));
+    }
+  }
   if (s.type === 'batch') return (Sheets.Spreadsheets.Values.batchGet(s.id, {ranges: s.ranges}).valueRanges || []).map((x) => x.values || []);
   return Sheets.Spreadsheets.get(s.id, {ranges: s.ranges, includeGridData: true, fields: s.fields});
 }
