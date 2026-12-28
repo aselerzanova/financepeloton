@@ -12,7 +12,7 @@
     client: 'Отдел клиентских отношений', tender: 'Тендерный отдел', project: 'Проектный отдел', reg: 'Отдел регистрации', market: 'Отдел маркетинга', law: 'Юридический отдел',
     ktp: 'Отдел КТП', service: 'Сервисная группа', eng: 'Инженерный отдел'};
   // Должен совпадать с NEED в server/Code.gs.
-  const NEED = {cash: ['money', 'debt'], loans: ['loans'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
+  const NEED = {cash: ['money', 'debt'], loans: ['loans', 'debt'], loansAmanat: ['loans', 'debt'], gk: ['loans'], suppliers: ['debt'], buyers: ['debt'], rto: ['debt'], registry: ['pay', 'aho-pay'], uo: ['uo'],
     hrBook: ['hr-people', 'hr-pay', 'hr-left'], hrLeave: ['hr-leave'], hrTrips: ['hr-trips'],
     accPay: ['acc-pay'], accKpn: ['acc-kpn'], accEsf: ['acc-esf'], accDocs: ['acc-docs'], accNotes: ['acc-notes'], accTasks: ['acc-tasks'], accErrors: ['acc-errors'],
     ahoRent: ['aho-rent'], ahoAssets: ['aho-assets'], ahoCar: ['aho-car'], coInfo: ['companies'], coDocs: ['companies'], gravix: ['gravix'], regimes: ['regimes']};

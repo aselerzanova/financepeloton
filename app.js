@@ -31,6 +31,19 @@
     }
   });
 
+  dash.loader('loansAmanat', {
+    description: 'График погашения Amanat Business: номер, дата платежа, ОД, вознаграждение, всего, остаток ОД.',
+    fn: ({answer}) => {
+      const num = (s) => { if (typeof s === 'number') return s; if (s == null) return 0; const t = String(s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'); if (!t || t === '-') return 0; const n = Number(t); return Number.isFinite(n) ? n : 0; };
+      const rows = [];
+      for (const r of ((answer && answer.values) || [])) {
+        const m = String(r[1] || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+        if (m && /^\d+$/.test(String(r[0] || '').trim())) rows.push({date: m[3] + '-' + m[2] + '-' + m[1], od: num(r[2]), pct: num(r[3])});
+      }
+      return {columns: ['date', 'od', 'pct'], rows};
+    }
+  });
+
   const ktdt = {
     description: 'Находит последнюю дату перед колонкой «Акт сверки 2026» и берёт её Дт и Кт по каждому контрагенту; название компании протягивается вниз.',
     fn: ({answer}) => {
@@ -282,6 +295,28 @@
       const in2026 = next.filter((r) => r.date <= d.getFullYear() + '-12-31').reduce((a, r) => a + r.total, 0);
       return [{od: s.od || 0, pct: s.pct || 0, total: s.total || 0, limit: s.limit || 0, free: s.free || 0, in2026,
         nextText: next.slice(0, 3).map((r) => fmt(r.date) + ' — ' + money(r.total)).join(' · ')}];
+    }
+  });
+
+  // Кредиты банка в кредиторку: весь основной долг и вознаграждение только за ближайшую дату платежа (оплаченные не считаем).
+  dash.calc('bankDebt', {
+    title: 'Кредиты банка в кредиторке',
+    description: 'Pharmix: освоено (ОД) из строки «Итого» и вознаграждение ближайшей даты графика. Amanat: ОД неоплаченных платежей и вознаграждение ближайшей даты.',
+    inputs: ['loans', 'loansAmanat'],
+    fn: (loans, amanat) => {
+      const d = new Date(), p = (x) => String(x).padStart(2, '0'), today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      const fmt = (iso) => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
+      const nextPct = (rows) => {
+        const f = rows.filter((r) => r.date >= today).map((r) => r.date).sort();
+        if (!f.length) return {date: '', pct: 0};
+        return {date: f[0], pct: rows.filter((r) => r.date === f[0]).reduce((s, r) => s + r.pct, 0)};
+      };
+      const sum = loans.find((r) => r.kind === 'sum') || {};
+      const pay = loans.filter((r) => r.kind === 'pay');
+      const np = nextPct(pay), na = nextPct(amanat);
+      const odP = sum.od || 0, odA = amanat.filter((r) => r.date >= today).reduce((s, r) => s + r.od, 0);
+      return [{odP, odA, od: odP + odA, pctP: np.pct, pctA: na.pct, pct: np.pct + na.pct, total: odP + odA + np.pct + na.pct,
+        nextP: fmt(np.date), nextA: fmt(na.date)}];
     }
   });
 
@@ -612,11 +647,11 @@
 
   // Баланс долгов: четыре итога этого же раздела, новых источников нет. Без любого из них баланс не показываем.
   const balance = () => {
-    const r = dash.data('recv'), t = dash.data('totals');
-    if (r.status === 'error' || t.status === 'error') return 'нет данных';
-    if (r.status !== 'ok' || t.status !== 'ok' || !r.data.length || !t.data.length) return '';
-    const buy = r.data[0].total, adv = t.data[0].suppliersAdv, got = t.data[0].buyersAdv, owe = t.data[0].weOwe;
-    return {buy, adv, got, owe, plus: buy + adv, minus: got + owe, diff: buy + adv - got - owe, live: buy - owe, asOf: t.data[0].supAsOf};
+    const r = dash.data('recv'), t = dash.data('totals'), k = dash.data('bankDebt');
+    if (r.status === 'error' || t.status === 'error' || k.status === 'error') return 'нет данных';
+    if (r.status !== 'ok' || t.status !== 'ok' || k.status !== 'ok' || !r.data.length || !t.data.length || !k.data.length) return '';
+    const buy = r.data[0].total, adv = t.data[0].suppliersAdv, got = t.data[0].buyersAdv, owe = t.data[0].weOwe, bank = k.data[0].total;
+    return {buy, adv, got, owe, bank, plus: buy + adv, minus: got + owe + bank, diff: buy + adv - got - owe - bank, live: buy - owe - bank, asOf: t.data[0].supAsOf};
   };
   const signed = (n) => (n > 0 ? '+' : '') + money(n);
   const whose = (n) => n < 0 ? 'мы должны больше, чем нам' : n > 0 ? 'нам должны больше, чем мы' : 'поровну';
@@ -634,7 +669,7 @@
     if (typeof b === 'string') return;
     const max = Math.max(b.plus, b.minus);
     const parts = el.dataset.field === 'plus' ? [['покупатели', b.buy, pal[0]], ['авансы поставщикам', b.adv, '#8cc3a3']]
-      : [['поставщикам', b.owe, pal[2]], ['авансы покупателей', b.got, '#e8c583']];
+      : [['поставщикам', b.owe, pal[2]], ['кредиты банка', b.bank, pal[1]], ['авансы покупателей', b.got, '#e8c583']];
     const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
     const bar = make('div', 'kb-stack-bar'), leg = make('div', 'kb-bal-leg');
     parts.filter((p) => p[1] > 0).forEach(([label, sum, color]) => {
