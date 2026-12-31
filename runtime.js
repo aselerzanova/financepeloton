@@ -26,6 +26,8 @@
     accEsf: {title: 'Контроль ЭСФ', type: 'values', id: '174AaQnp-BV07K283LZxVdbtR27airKerC9JXoPGT060', range: "'Навигатор'!A1:H40"},
     accNotes: {title: 'Отчёты по уведомлениям', type: 'values', id: '1yIoh_fpufLGKDZ18UaemsCbwvX869j61wG2i1UZhKN8', range: "'2026'!A1:H1000"},
     accDocs: {title: 'Нехватка документов 3310', type: 'values', id: '1LDgmoL5fPl4ADszHwgS0WcXgysO0f0XOJ1Ji1Ekd8qk', range: "'Свод'!A1:F40"},
+    // Остатки товаров. На сервере доступа этого листа пока нет: видит только владелец.
+    accStock: {title: 'Остатки (1330) по МТ', type: 'values', id: '1lyIVqxwAeB-JubY2a2vzoLlg9jEJ0XGI4goErnLQXO8', range: "'Лист1'!A1:N3000", gid: 0},
     accTasks: {title: 'Список дел бухгалтерии', type: 'values', id: '1b9giqORgLgFSvWueXHHU4H_3_jk63j2d0wAwln8-U38', range: "'Задачи Нади'!A1:E1000"},
     accErrors: {title: 'Замечания', type: 'values', id: '1GGVRpEgTVfevcO9V9dBj7wWzWwmZO6IKmiuOXId4Z5g', range: "'Лист1'!B1:E999"},
     // АХО

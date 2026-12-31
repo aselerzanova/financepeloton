@@ -514,7 +514,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       <div class="kb-grp"><button type="button" data-group="hr" aria-expanded="false" aria-controls="grp-hr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg><span>Кадры и HR</span><i aria-hidden="true"></i></button>
         <div id="grp-hr" class="kb-sub" hidden><a href="#hr-people" data-nav="hr-people">Сотрудники</a><a href="#hr-depts" data-nav="hr-depts">По отделам и полу</a><a href="#hr-pay" data-nav="hr-pay">Фонд оплаты труда</a><a href="#hr-leave" data-nav="hr-leave">Отпуска</a><a href="#hr-left" data-nav="hr-left">Увольнения</a><a href="#hr-trips" data-nav="hr-trips">Командировки</a></div></div>
       <div class="kb-grp"><button type="button" data-group="acc" aria-expanded="false" aria-controls="grp-acc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Бухгалтерия</span><i aria-hidden="true"></i></button>
-        <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#regimes" data-nav="regimes">Режимы контрагентов</a></div></div>
+        <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-stock" data-nav="acc-stock">Остатки товаров</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#regimes" data-nav="regimes">Режимы контрагентов</a></div></div>
       <div class="kb-grp"><button type="button" data-group="aho" aria-expanded="false" aria-controls="grp-aho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>АХО</span><i aria-hidden="true"></i></button>
         <div id="grp-aho" class="kb-sub" hidden><a href="#aho-rent" data-nav="aho-rent">Аренда</a><a href="#aho-pay" data-nav="aho-pay">Платежи АХО</a><a href="#aho-assets" data-nav="aho-assets">Основные средства</a><a href="#aho-car" data-nav="aho-car">Служебное авто</a></div></div>
       <div class="kb-grp"><button type="button" data-group="proj" aria-expanded="false" aria-controls="grp-proj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12.500h18M12 11.500v2"/></svg><span>Компании и проекты</span><span class="kb-badge" data-draw="coBadge" hidden></span><i aria-hidden="true"></i></button>
@@ -785,6 +785,17 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1LDgmoL5fPl4ADszHwgS0WcXgysO0f0XOJ1Ji1Ekd8qk/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
+      <details class="kb-fold" id="acc-stock">
+        <summary><span class="kb-fold-t">Остатки товаров<small>счёт 1330, на <span data-draw="t" data-source="stockSum" data-field="asOf" data-row="0"></span></small></span><span class="kb-fold-v"><span data-draw="v" data-source="stockSum" data-field="total" data-row="0"></span></span></summary>
+        <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="stockSum" data-field="total" data-row="0">—</span><span class="l">Товар по учёту, тенге</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="stockSum" data-field="air" data-row="0">—</span><span class="l">Из них нет на складе, только по документам</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="stockSum" data-field="aged" data-row="0">—</span><span class="l">Лежит больше года, без «только по документам»</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="stockSum" data-field="none" data-row="0">—</span><span class="l">Без отметки, где товар</span></div></div>
+          <div class="kb-two"><div><h3>По компаниям</h3><div data-draw="stockCo"></div></div><div><h3>Где товар</h3><div data-draw="stockMark"></div></div></div>
+          <h3>Найти товар</h3>
+          <div class="kb-co-tools"><input id="kb-st-q" type="search" placeholder="Название или код" aria-label="Поиск товара" autocomplete="off"><select id="kb-st-co" aria-label="Компания"></select><select id="kb-st-mark" aria-label="Отметка"></select></div>
+          <p id="kb-st-info" class="kb-note"></p><div class="kb-list" data-draw="stockList"><ul id="kb-st-list"></ul></div>
+          <p class="kb-note">Остатки ведёт бухгалтерия вручную, дата взята из шапки таблицы. Материалы по счёту 1310 (<span data-draw="v" data-source="stockSum" data-field="mat" data-row="0" data-fmt="int"></span> поз.) внесены без сумм, поэтому в итог не входят: их можно найти поиском.</p>
+          <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1lyIVqxwAeB-JubY2a2vzoLlg9jEJ0XGI4goErnLQXO8/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
+        </div>
+      </details>
       <details class="kb-fold" id="acc-notes">
         <summary><span class="kb-fold-t">Уведомления<small>из кабинета налогоплательщика, 2026</small></span><span class="kb-fold-v"><span data-draw="v" data-source="notesSum" data-field="open" data-row="0" data-fmt="int"></span> не закрыто</span></summary>
         <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="notesSum" data-field="all" data-row="0" data-fmt="int">—</span><span class="l">Всего за год</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="notesSum" data-field="open" data-row="0" data-fmt="int">—</span><span class="l">Не исполнено</span></div></div><div data-draw="notesList" data-source="accNotes"></div>
@@ -971,8 +982,8 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 })();
 </script>
 <script src="access.js?v=11"></script>
-<script src="runtime.js?v=18"></script>
-<script src="links.js?v=2"></script>
+<script src="runtime.js?v=19"></script>
+<script src="links.js?v=3"></script>
 <script src="app.js?v=10"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
@@ -980,6 +991,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 <script src="extra.js?v=1"></script>
 <script src="picture.js?v=2"></script>
 <script src="flow.js?v=1"></script>
+<script src="stock.js?v=1"></script>
 <script src="pulse.js?v=4"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
   // Источник: [номер листа, последняя колонка для выделения].
   const SHEET = {
     hrBook: [1217753561, 'G'], hrMonths: [973309540, 'O', 'hrBook'], hrLeave: [365461424, 'I'],
-    accPay: [1112751700, 'M'], accKpn: [0, 'V'], accEsf: [777, 'H'], accEsfRow: [0, 'L', 'accEsf'], accNotes: [365149804, 'H'], accDocs: [900300100, 'F'], accTasks: [0, 'E'], accErrors: [0, 'E'],
+    accPay: [1112751700, 'M'], accKpn: [0, 'V'], accEsf: [777, 'H'], accEsfRow: [0, 'L', 'accEsf'], accNotes: [365149804, 'H'], accDocs: [900300100, 'F'], accStock: [0, 'N'], accTasks: [0, 'E'], accErrors: [0, 'E'],
     ahoRent: [0, 'K'], ahoRentOther: [1197974124, 'F', 'ahoRent'], ahoRentIn: [522843559, 'L', 'ahoRent'], ahoAssets: [272421472, 'G'], ahoCar: [1309254516, 'M'], registry: [2069149113, 'O'], coInfo: [695114181, 'B'],
     gxSum: [814103495, 'G', 'gravix'], gxDebt: [201414099, 'H', 'gravix'], rgMain: [770012, 'H', 'regimes'], rgNone: [6020153, 'D', 'regimes']
   };
