@@ -141,7 +141,7 @@
       b.addEventListener('click', () => { filter = k; draw(); el.querySelector('[data-tab="' + k + '"]').focus(); });
       tabs.appendChild(b);
     }
-    const show = filter === 'all' ? depts : [filter], sig = d.signals.filter((s) => show.some((k) => s.key.startsWith(k + '-')));
+    const show = filter === 'all' ? depts : [filter], sig = d.signals.filter((s) => depts.some((k) => s.key.startsWith(k + '-')));
     const card = make('section', 'kb-card'); card.append(make('h2', '', 'Требует внимания'));
     if (!sig.length) card.append(make('p', 'kb-note', d.rings.length ? 'Срочного нет.' : 'Загружаю данные…'));
     else {
@@ -161,7 +161,11 @@
       if (pic) { const w = make('div', 'kb-duo'); w.append(pic, g); c.append(f, w); } else c.append(f, g);
       return c;
     });
-    el.replaceChildren(tabs, card, ...cards);
+    // На первом экране только то, что требует внимания. Подробности по отделам свёрнуты.
+    const was = el.querySelector('details.kb-more'), more = make('details', 'kb-fold kb-more'), su = make('summary'), body = make('div', 'kb-fold-b');
+    su.append(make('span', 'kb-fold-t', 'Подробно по отделам')); more.open = !!was && was.open;
+    body.append(tabs, ...cards); more.append(su, body);
+    el.replaceChildren(card, more);
     window.kbSignals = d.signals; tick();
   };
 
@@ -172,7 +176,7 @@
     badge.hidden = !red; badge.textContent = red || '';
     a.hidden = !can('pulse');
     const x = s.length ? s[beat % s.length] : null;
-    a.href = '#' + (x ? x.key : 'pulse'); a.classList.toggle('red', !!(x && x.red));
+    a.href = '#' + (x ? x.key : 'overview'); a.classList.toggle('red', !!(x && x.red));
     a.querySelector('small').textContent = x ? NAMES[x.key.split('-')[0]] : 'Пульс отделов';
     a.querySelector('span').textContent = x ? x.text : 'Срочного нет';
   };

@@ -26,6 +26,11 @@
     if (key === 'overview') return true;
     if (key === 'access') return owner && !now;
     if (!now) return true;
+    // Новые листы (месяцы, отделы, движение денег) пока отдаются только владельцу.
+    if (key === 'dds' || key === 'hr-depts') return false;
+    if (key === 'fin') return ['money', 'pay', 'loans', 'uo', 'debt'].some((r) => now.includes(r));
+    if (key === 'proj') return ['companies', 'gravix'].some((r) => now.includes(r));
+    if (key === 'acc' && now.includes('regimes')) return true;
     if (key === 'flow') return now.includes('money') || now.includes('pay'); // «Деньги и оплаты»: внутри каждый блок закрыт своим правом
     if (key === 'pulse') return now.some((r) => /^(hr|acc|aho)-/.test(r));
     return now.includes(key) || now.some((r) => r.startsWith(key + '-'));
@@ -34,7 +39,7 @@
     const mark = (el, key) => el.classList.toggle('no-access', !can(key));
     document.querySelectorAll('[data-nav]').forEach((a) => mark(a, a.dataset.nav));
     document.querySelectorAll('[data-group]').forEach((b) => mark(b.parentElement, b.dataset.group));
-    document.querySelectorAll('details.kb-fold').forEach((d) => mark(d, d.id));
+    document.querySelectorAll('details.kb-fold[id]').forEach((d) => mark(d, d.id));
     document.querySelectorAll('.kb-go').forEach((a) => mark(a, a.getAttribute('href').slice(1)));
     document.querySelectorAll('[data-need]').forEach((e) => mark(e, e.dataset.need));
     $('kb-access').classList.toggle('no-access', !can('access'));

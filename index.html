@@ -423,6 +423,42 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
 @media(max-width:760px){.kb-co-grid{columns:1}.kb-co-dialog{padding:0 14px 14px}}
 @media print{body.kb-printing{background:#fff}body.kb-printing>*{display:none!important}body.kb-printing>#kb-print{display:block!important}#kb-print h1{font-size:22px;margin-bottom:12px}#kb-print .kb-co-b{padding:10px 12px;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.kb-co{transition:none}}
+
+.kb-view{grid-template-columns:minmax(0,1fr)}
+.kb-card>*,.kb-view>*{min-width:0}
+.kb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kb-tile{display:grid;gap:5px;align-content:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;text-decoration:none;min-width:0}
+.kb-tile:hover{border-color:var(--green)}
+.kb-tile .l{font-size:14px;font-weight:500;color:var(--ink)}
+.kb-tile-d{font-size:13px;color:var(--muted)}
+.kb-tile-d.old{color:#8a5f00}
+.kb-tile .n.off{font-size:17px;font-weight:500;color:var(--muted)}
+.kb-pick{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.kb-pick select{width:auto;max-width:260px}
+.kb-h2{font-size:18px;font-weight:600}
+.kb-mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.kb-mon>div{display:grid;gap:5px;min-width:0;text-align:center}
+.kb-mon .plot{position:relative;height:150px}
+.kb-mon .plot i{position:absolute;width:42%;background:#2f8a5b;border-radius:3px 3px 0 0}
+.kb-mon .plot i.a{left:6%}.kb-mon .plot i.b{right:6%;background:#7a5cc7}
+.kb-mon .plot i.neg{background:#d9552f;border-radius:0 0 3px 3px}
+.kb-mon .plot hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid #a9c6b7}
+.kb-mon b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kb-mon span{font-size:12px;color:#6544b5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kb-mon span.kb-neg{color:#a8321c}
+.kb-mon small{font-size:12px;color:var(--muted)}
+.kb-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.kb-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.kb-scroll{overflow-x:auto}
+.kb-tab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.kb-tab th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}
+.kb-tab td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.kb-tab th:first-child,.kb-tab td:first-child{text-align:left;padding-left:0}
+.kb-side a.kb-min{font-size:13.5px;font-weight:400;color:#9fb3a7;padding:8px 12px}
+.kb-grp button .kb-badge+i{margin-left:8px}
+@media(max-width:1000px){.kb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.kb-tiles{gap:10px}.kb-tile{padding:14px}.kb-tile .n{font-size:21px}.kb-mon{grid-template-columns:repeat(12,58px);overflow-x:auto}.kb-h{flex-wrap:wrap}}
+@media(max-width:380px){.kb-tiles{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="config.js?v=10"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.kbStart && window.kbStart()"></script>
@@ -458,22 +494,18 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     <p class="kb-today">Сегодня<b data-draw="today"></b></p>
     <a id="kb-beat" class="kb-beat" href="#pulse"><svg viewBox="0 0 240 40" aria-hidden="true" preserveAspectRatio="none"><path d="M0 20h52l5-4 5 4h9l4 5 7-24 8 34 6-15h10l6-6 7 6h121"/><path class="run" pathLength="100" d="M0 20h52l5-4 5 4h9l4 5 7-24 8 34 6-15h10l6-6 7 6h121"/></svg><small>Пульс отделов</small><span></span></a>
     <nav aria-label="Разделы">
-      <a href="#overview" data-nav="overview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Обзор</span></a>
-      <a href="#pulse" data-nav="pulse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg><span>Пульс отделов</span><span class="kb-badge" id="kb-pulse-n" hidden></span></a><hr>
-      <a href="#flow" data-nav="flow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span>Деньги и оплаты</span><span class="kb-badge" data-draw="overdueBadge" hidden></span></a>
-      <a href="#loans" data-nav="loans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 4l8 5zM5 20h14M7 9v8M12 9v8M17 9v8"/></svg><span>Займы и обязательства</span></a>
-      <a href="#uo" data-nav="uo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V9M17 20v-9M5 9l5-4 4 2 5-4"/></svg><span>Управленка и прибыль</span></a>
-      <a href="#debt" data-nav="debt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Дебиторка, кредиторка, ДДС</span></a><hr>
+      <a href="#overview" data-nav="overview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Картина группы</span><span class="kb-badge" id="kb-pulse-n" hidden></span></a>
+      <div class="kb-grp"><button type="button" data-group="fin" aria-expanded="false" aria-controls="grp-fin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span>Финансы</span><span class="kb-badge" data-draw="overdueBadge" hidden></span><i aria-hidden="true"></i></button>
+        <div id="grp-fin" class="kb-sub" hidden><a href="#flow" data-nav="flow">Деньги и оплаты</a><a href="#debt" data-nav="debt">Дебиторка и кредиторка</a><a href="#uo" data-nav="uo">Доход и прибыль</a><a href="#dds" data-nav="dds">Движение денег</a><a href="#loans" data-nav="loans">Займы банка</a></div></div>
       <div class="kb-grp"><button type="button" data-group="hr" aria-expanded="false" aria-controls="grp-hr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg><span>Кадры и HR</span><i aria-hidden="true"></i></button>
-        <div id="grp-hr" class="kb-sub" hidden><a href="#hr-people" data-nav="hr-people">Сотрудники</a><a href="#hr-pay" data-nav="hr-pay">Фонд оплаты труда</a><a href="#hr-leave" data-nav="hr-leave">Отпуска</a><a href="#hr-left" data-nav="hr-left">Увольнения</a><a href="#hr-trips" data-nav="hr-trips">Командировки</a></div></div>
+        <div id="grp-hr" class="kb-sub" hidden><a href="#hr-people" data-nav="hr-people">Сотрудники</a><a href="#hr-depts" data-nav="hr-depts">По отделам и полу</a><a href="#hr-pay" data-nav="hr-pay">Фонд оплаты труда</a><a href="#hr-leave" data-nav="hr-leave">Отпуска</a><a href="#hr-left" data-nav="hr-left">Увольнения</a><a href="#hr-trips" data-nav="hr-trips">Командировки</a></div></div>
       <div class="kb-grp"><button type="button" data-group="acc" aria-expanded="false" aria-controls="grp-acc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Бухгалтерия</span><i aria-hidden="true"></i></button>
-        <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#acc-errors" data-nav="acc-errors">Замечания</a></div></div>
+        <div id="grp-acc" class="kb-sub" hidden><a href="#acc-pay" data-nav="acc-pay">Платежи отдела</a><a href="#acc-kpn" data-nav="acc-kpn">КПН 2026</a><a href="#acc-esf" data-nav="acc-esf">ЭСФ</a><a href="#acc-docs" data-nav="acc-docs">Нехватка документов</a><a href="#acc-notes" data-nav="acc-notes">Уведомления</a><a href="#acc-tasks" data-nav="acc-tasks">Список дел</a><a href="#regimes" data-nav="regimes">Режимы контрагентов</a></div></div>
       <div class="kb-grp"><button type="button" data-group="aho" aria-expanded="false" aria-controls="grp-aho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>АХО</span><i aria-hidden="true"></i></button>
-        <div id="grp-aho" class="kb-sub" hidden><a href="#aho-rent" data-nav="aho-rent">Аренда</a><a href="#aho-pay" data-nav="aho-pay">Платежи АХО</a><a href="#aho-assets" data-nav="aho-assets">Основные средства</a><a href="#aho-car" data-nav="aho-car">Служебное авто</a></div></div><hr>
-      <a href="#gravix" data-nav="gravix"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4M4 21h6M4 7h16M7 4l10 3M17 7v5M15 12h4v4h-4z"/></svg><span>GravIX</span></a>
-      <a href="#regimes" data-nav="regimes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3-3M19 16H6l3 3"/><circle cx="12" cy="12" r="1"/></svg><span>Режимы контрагентов</span></a>
-      <a href="#companies" data-nav="companies"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12.500h18M12 11.500v2"/></svg><span>Компании</span><span class="kb-badge" data-draw="coBadge" hidden></span></a>
-      <a href="#tables" data-nav="tables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>Рабочие таблицы</span></a>
+        <div id="grp-aho" class="kb-sub" hidden><a href="#aho-rent" data-nav="aho-rent">Аренда</a><a href="#aho-pay" data-nav="aho-pay">Платежи АХО</a><a href="#aho-assets" data-nav="aho-assets">Основные средства</a><a href="#aho-car" data-nav="aho-car">Служебное авто</a></div></div>
+      <div class="kb-grp"><button type="button" data-group="proj" aria-expanded="false" aria-controls="grp-proj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12.500h18M12 11.500v2"/></svg><span>Компании и проекты</span><span class="kb-badge" data-draw="coBadge" hidden></span><i aria-hidden="true"></i></button>
+        <div id="grp-proj" class="kb-sub" hidden><a href="#companies" data-nav="companies">Компании</a><a href="#gravix" data-nav="gravix">GravIX</a></div></div><hr>
+      <a class="kb-min" href="#tables" data-nav="tables"><span>Рабочие таблицы</span></a>
     </nav>
   </aside>
 
@@ -482,42 +514,30 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     <p id="kb-alert" class="kb-cover bad" role="alert" hidden></p>
 
     <section class="kb-view" data-view="overview">
-      <h1>Обзор</h1>
+      <div class="kb-h"><h1>Картина группы</h1><label class="kb-pick" data-need="access"><span>Показать</span><select id="kb-pic-co"><option value="">Вся группа</option></select></label></div>
       <p id="kb-empty" class="kb-cover" hidden>Вам пока не открыт ни один раздел. Сообщите руководителю.</p>
-      <div class="kb-cards">
-        <a class="kb-go" href="#flow">
-          <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M40 62 86 40l46 22-46 22z"/><path fill="#d3e0d9" d="m40 62 46 22v14L40 76z"/><path fill="#bfd3c8" d="m132 62-46 22v14l46-22z"/><path fill="#3f7355" d="m60 48 26-13 26 13-26 13z"/><path fill="#2c5540" d="m60 48 26 13v14L60 62z"/><path fill="#356349" d="m112 48-26 13v14l26-13z"/><path fill="#a8702a" d="m80 51 12-6 8 4-12 6z"/><path fill="#8a5a1e" d="m80 51 8 4v21l-8-4z"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Деньги и оплаты</span><span data-need="money"><span class="n dash-skeleton" data-draw="v" data-source="cash" data-field="value" data-where="key=cash_mt">—</span><span class="l">денег на сегодня</span></span><span data-need="pay"><span class="n dash-skeleton" data-draw="v" data-source="payToday" data-field="sum" data-row="0">—</span><span class="l">оплат на сегодня, тенге<span data-draw="payFx" data-field="fx" data-prefix=" · ещё " hidden></span></span></span></span>
-          <i aria-hidden="true">↗</i>
-        </a>
-        <a class="kb-go" href="#loans">
-          <svg viewBox="0 0 172 108" aria-hidden="true"><path fill="#a9c6b7" d="M42 90h88v-7H42z"/><g fill="#3f7355"><rect x="52" y="50" width="11" height="30" rx="2"/><rect x="72" y="50" width="11" height="30" rx="2"/><rect x="92" y="50" width="11" height="30" rx="2"/><rect x="112" y="50" width="11" height="30" rx="2"/></g><path fill="#2c5540" d="M42 46h88L86 20z"/><circle cx="86" cy="36" r="5" fill="#d9efe2"/><circle cx="128" cy="80" r="14" fill="#a8702a"/><path d="M122 80h12m-5-5 5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Займы и обязательства</span><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">всего вернуть банку, с процентами</span></span>
-          <i aria-hidden="true">↗</i>
-        </a>
-        <a class="kb-go" href="#uo">
-          <svg viewBox="0 0 172 108" aria-hidden="true"><g fill="#8fb3a0"><rect x="42" y="66" width="12" height="26" rx="2"/><rect x="60" y="54" width="12" height="38" rx="2"/><rect x="78" y="60" width="12" height="32" rx="2"/></g><g fill="#3f7355"><rect x="96" y="44" width="12" height="48" rx="2"/><rect x="114" y="32" width="12" height="60" rx="2"/></g><path d="m48 56 18-14 18 8 18-18 18-12" fill="none" stroke="#a8702a" stroke-width="2.500"/><circle cx="120" cy="20" r="4" fill="#a8702a"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Управленка и прибыль</span><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">чистая прибыль, без КПН</span></span>
-          <i aria-hidden="true">↗</i>
-        </a>
-        <a class="kb-go" href="#debt">
-          <svg viewBox="0 0 172 108" aria-hidden="true"><rect x="38" y="30" width="46" height="30" rx="7" fill="#3f7355"/><rect x="88" y="58" width="46" height="30" rx="7" fill="#a9c6b7"/><path d="M92 38h26m-8-7 8 7-8 7" fill="none" stroke="#a8702a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 80H54m8-7-8 7 8 7" fill="none" stroke="#3f7355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 42h18M48 49h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M98 70h18M98 77h11" stroke="#2c5540" stroke-width="3" stroke-linecap="round"/></svg>
-          <span class="kb-go-b"><span class="kb-go-t">Дебиторка и кредиторка</span><span class="kb-go-x"><span class="n dash-skeleton" data-draw="balV" data-field="plus">—</span><span class="l">должны нам</span></span><span class="kb-go-x"><span class="n dash-skeleton" data-draw="balV" data-field="minus">—</span><span class="l">должны мы · баланс <span data-draw="balV" data-field="diff"></span></span></span></span>
-          <i aria-hidden="true">↗</i>
-        </a>
+      <div class="kb-tiles">
+        <a class="kb-tile" href="#flow" data-need="money"><span class="l">Деньги</span><span class="n dash-skeleton" data-draw="pic" data-field="cash">—</span><span class="kb-tile-d" data-draw="picNote" data-field="cash"></span></a>
+        <a class="kb-tile" href="#debt" data-need="debt"><span class="l">Дебиторка: должны нам</span><span class="n dash-skeleton" data-draw="pic" data-field="plus">—</span><span class="kb-tile-d" data-draw="picNote" data-field="plus"></span></a>
+        <a class="kb-tile" href="#debt" data-need="debt"><span class="l">Кредиторка: должны мы</span><span class="n dash-skeleton" data-draw="pic" data-field="minus">—</span><span class="kb-tile-d" data-draw="picNote" data-field="minus"></span></a>
+        <a class="kb-tile" href="#uo" data-need="uo"><span class="l">Оборот (доход) за год</span><span class="n dash-skeleton" data-draw="pic" data-field="rev">—</span><span class="kb-tile-d" data-draw="picNote" data-field="rev"></span></a>
+        <a class="kb-tile" href="#uo" data-need="uo"><span class="l">Прибыль за год</span><span class="n dash-skeleton" data-draw="pic" data-field="pbt">—</span><span class="kb-tile-d" data-draw="picNote" data-field="pbt"></span></a>
+        <a class="kb-tile" href="#debt" data-need="debt"><span class="l">Дебиторка минус кредиторка</span><span class="n dash-skeleton" data-draw="pic" data-field="diff">—</span><span class="kb-tile-d" data-draw="picNote" data-field="diff"></span></a>
       </div>
+      <p class="kb-cover bad" data-need="access" data-draw="picWarn"></p>
       <p class="kb-cover" data-need="money" data-draw="cover" data-source="week"></p>
       <p class="kb-cover bad" data-need="pay" data-draw="overdue" hidden></p>
+      <section class="kb-card" data-need="access">
+        <h2>Доход и прибыль по месяцам<small data-draw="picSrc"></small></h2>
+        <div data-draw="picMonths"></div>
+      </section>
       <h2 data-need="pulse">Отделы</h2>
       <div class="kb-cards three">
         <a class="kb-go" href="#hr"><svg viewBox="0 0 172 108" aria-hidden="true"><g class="mv"><circle cx="60" cy="42" r="9" fill="#a9c6b7"/><path fill="#a9c6b7" d="M44 82V70a16 16 0 0 1 32 0v12z"/></g><g class="mv b"><circle cx="112" cy="42" r="9" fill="#a9c6b7"/><path fill="#a9c6b7" d="M96 82V70a16 16 0 0 1 32 0v12z"/></g><g class="mv c"><circle cx="86" cy="36" r="11" fill="#3f7355"/><path fill="#3f7355" d="M66 88V72a20 20 0 0 1 40 0v16z"/><path fill="#a8702a" d="m83 54h6l2 16-5 6-5-6z"/></g></svg><span class="kb-go-b"><span class="kb-go-t">Кадры и HR</span><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">сотрудников работают</span></span><i aria-hidden="true">↗</i></a>
         <a class="kb-go" href="#acc"><svg viewBox="0 0 172 108" aria-hidden="true"><rect x="52" y="20" width="50" height="70" rx="7" fill="#3f7355"/><rect x="59" y="28" width="36" height="14" rx="3" fill="#d9efe2"/><g fill="#a9c6b7"><rect x="59" y="49" width="9" height="8" rx="2"/><rect x="72.500" y="49" width="9" height="8" rx="2"/><rect x="59" y="61" width="9" height="8" rx="2"/><rect x="72.500" y="61" width="9" height="8" rx="2"/><rect x="59" y="73" width="9" height="8" rx="2"/><rect x="72.500" y="73" width="9" height="8" rx="2"/></g><rect x="86" y="49" width="9" height="32" rx="2" fill="#a8702a"/><g class="mv"><circle cx="118" cy="74" r="14" fill="#a8702a"/><circle cx="118" cy="74" r="9.500" fill="none" stroke="#f3dcb8" stroke-width="2"/></g></svg><span class="kb-go-b"><span class="kb-go-t">Бухгалтерия</span><span class="n dash-skeleton" data-draw="v" data-source="accPaySum" data-field="sum" data-row="0">—</span><span class="l">ждут оплаты по таблице отдела, тенге</span></span><i aria-hidden="true">↗</i></a>
         <a class="kb-go" href="#aho"><svg viewBox="0 0 172 108" aria-hidden="true"><path d="M36 90h104" stroke="#a9c6b7" stroke-width="3" stroke-linecap="round"/><rect x="50" y="20" width="40" height="70" rx="3" fill="#3f7355"/><g fill="#d9efe2"><rect x="57" y="28" width="9" height="9"/><rect x="74" y="28" width="9" height="9"/><rect x="57" y="43" width="9" height="9"/><rect x="57" y="58" width="9" height="9"/><rect x="74" y="58" width="9" height="9"/></g><rect x="74" y="43" width="9" height="9" fill="#f3c25b"/><g class="mv x"><path fill="#a8702a" d="M94 84v-9l6-3 5-9h15l7 9 7 3v9z"/><path fill="#f3dcb8" d="m106 71 3-5h9l4 5z"/><circle cx="103" cy="85" r="5" fill="#1c2a22"/><circle cx="125" cy="85" r="5" fill="#1c2a22"/></g></svg><span class="kb-go-b"><span class="kb-go-t">АХО</span><span class="n dash-skeleton" data-draw="v" data-source="rentSum" data-field="out" data-row="0">—</span><span class="l">аренда в месяц · скоро закончится договоров: <span data-draw="v" data-source="rentSum" data-field="soon" data-row="0" data-fmt="int"></span></span></span><i aria-hidden="true">↗</i></a>
       </div>
-    </section>
-
-    <section class="kb-view" data-view="pulse" hidden>
-      <div><h1>Пульс отделов</h1><p class="kb-note">Кольцо показывает, сколько сделано из скольких. Нажмите на кольцо или сигнал: откроется список того, что не так, со ссылками на строки таблиц. Человечек, папка и окно дома открывают таблицу сразу.</p></div>
+    
       <div id="kb-pulse" class="kb-view" data-draw="pulse"></div>
     </section>
 
@@ -591,14 +611,9 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     </section>
 
     <section class="kb-view" data-view="loans" hidden>
-      <h1>Займы и обязательства</h1>
+      <h1>Займы банка</h1>
       <div class="kb-two">
-        <section class="kb-card">
-          <h2>Прочая дебиторка по ГК, для сведения<small>Должны нам. Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
-          <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
-          <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
-        </section>
+        
         <section class="kb-card">
           <h2>Займы: кредитная линия банка<small>Должны мы, по «<a class="kb-src" href="https://docs.google.com/spreadsheets/d/10obLuMf9BhdOrTH_Wd3n3scUGDSN-Tps53qXMrZI12A/edit?gid=1324452597#gid=1324452597" target="_blank" rel="noopener">Инфо по остаткам денег</a>»</small></h2>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="loanSum" data-field="total" data-row="0">—</span><span class="l">Всего вернуть банку: основной долг и проценты по графику</span></div>
@@ -609,11 +624,11 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     </section>
 
     <section class="kb-view" data-view="uo" hidden>
-      <h1>Управленка и прибыль</h1>
+      <h1>Доход и прибыль</h1>
       <section class="kb-card">
         <h2>Холдинг<small>«Управленка_2026_v9», январь — <span data-draw="t" data-source="uo" data-field="label" data-where="key=period"></span>, внутригрупповые обороты исключены</small></h2>
         <div class="kb-grid">
-          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">Чистая прибыль, без КПН</span></div>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=pbt">—</span><span class="l">Прибыль до налога</span></div>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=rev">—</span><span class="l">Доход</span></div>
           <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="uo" data-field="value" data-where="key=gross">—</span><span class="l">Валовая прибыль</span></div>
         </div>
@@ -623,10 +638,31 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <section class="kb-card"><div class="kb-donut" data-draw="rdonut" data-source="uo"></div></section>
         <section class="kb-card"><div class="kb-donut" data-draw="xdonut" data-source="uo"></div></section>
       </div>
+      <section class="kb-card" data-need="access">
+        <h2>По месяцам<small>Вся группа, «Управленка», обороты внутри группы исключены</small></h2>
+        <div data-draw="uoMonthsBars"></div>
+        <p class="kb-cover bad" data-draw="uoWarn"></p>
+      </section>
+      <section class="kb-card" data-need="access">
+        <h2>По компаниям<small>Бухучёт 1С, с начала года. Вместе с оборотами внутри группы и курсовыми разницами, поэтому сумма не равна итогу группы</small></h2>
+        <div class="kb-scroll" data-draw="uoCo"></div>
+      </section>
+    </section>
+
+    <section class="kb-view" data-view="dds" hidden>
+      <div class="kb-h"><h1>Движение денег</h1><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU/edit" target="_blank" rel="noopener">Открыть ОДДС 2026 ↗</a></div>
+      <section class="kb-card">
+        <h2>Пришло и ушло по месяцам<small>ОДДС 2026 по карточке счёта 1000. Переводы между своими счетами и компаниями не считаются</small></h2>
+        <div data-draw="ddsBars"></div>
+      </section>
+      <div class="kb-two">
+        <section class="kb-card"><h2>Откуда пришли деньги<small>С начала года</small></h2><div data-draw="ddsIn"></div></section>
+        <section class="kb-card"><h2>На что ушли<small>С начала года</small></h2><div data-draw="ddsOut"></div></section>
+      </div>
     </section>
 
     <section class="kb-view" data-view="debt" hidden>
-      <h1>Дебиторка, кредиторка, ДДС</h1>
+      <h1>Дебиторка и кредиторка</h1>
       <section class="kb-card">
         <h2>Общий баланс<small>Дебиторка минус кредиторка по группе. Данные 1С <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span></small></h2>
         <div class="kb-m"><span class="n dash-skeleton" data-draw="balV" data-field="diff">—</span><span class="l" data-draw="balV" data-field="whose"></span></div>
@@ -655,10 +691,17 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
           <div class="kb-stack" data-draw="supBar" data-source="supOwe"></div>
         </section>
       </div>
-      <section class="kb-card">
-        <h2>ДДС<small>Движение денег. Цифры в кабинет пока не выведены, смотрите в таблице.</small></h2>
-        <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU/edit" target="_blank" rel="noopener">Открыть ОДДС 2026 ↗</a></p>
+      <section class="kb-card" data-need="access">
+        <h2>По компаниям<small>Данные 1С <span data-draw="t" data-source="totals" data-field="supAsOf" data-row="0"></span>, без долгов внутри группы</small></h2>
+        <div class="kb-scroll" data-draw="debtCo"></div>
+        <p class="kb-note">Здесь дебиторка целиком по 1С. В общем итоге выше проекты берутся из таблицы клиентского отдела, поэтому суммы отличаются.</p>
       </section>
+      <section class="kb-card" data-need="loans">
+          <h2>Прочая дебиторка по ГК, для сведения<small>Должны нам. Деньги, выданные в долг, по таблице ГК. Вернут не все.</small></h2>
+          <div class="kb-m "><span class="n dash-skeleton" data-draw="v" data-source="otherRecv" data-field="amount" data-where="n=99">—</span><span class="l">Итого прочая дебиторка по ГК</span></div>
+          <div class="kb-stack" data-draw="gkBar" data-source="otherRecv"></div>
+          <p class="kb-note">Долги компаний группы друг другу не учитываются. Строки, закрашенные цветом в колонке «Итого» таблицы ГК, не считаются.</p>
+        </section>
     </section>
 
     <section class="kb-view" data-view="hr" hidden>
@@ -667,6 +710,12 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <summary><span class="kb-fold-t">Сотрудники<small>по компаниям, «Сводная таблица сотрудников»</small></span><span class="kb-fold-v"><span data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int"></span> работают</span></summary>
         <div class="kb-fold-b"><div class="kb-grid"><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="working" data-row="0" data-fmt="int">—</span><span class="l">Работают, без повторов</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="left" data-row="0" data-fmt="int">—</span><span class="l">Уволены в этом году</span></div><div class="kb-m"><span class="n dash-skeleton" data-draw="v" data-source="hrSum" data-field="check" data-row="0" data-fmt="int">—</span><span class="l">Нужно проверить статус</span></div></div><p class="kb-note">По компаниям человек считается в каждой, где числится, поэтому сумма по компаниям больше. Колонка: <span data-draw="t" data-source="hrSum" data-field="basis" data-row="0"></span>.</p><div data-draw="sc-people"></div><div data-draw="hrByCo" data-source="hrBook"></div><div data-draw="hrCheck" data-source="hrBook"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/134m-l0FwhX1Chmu_3lIstjArJ8uWZuAjh5RLemjp_5s/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
+        </div>
+      </details>
+      <details class="kb-fold" id="hr-depts">
+        <summary><span class="kb-fold-t">По отделам и полу<small data-draw="stSrc"></small></span><span class="kb-fold-v" data-draw="stHead"></span></summary>
+        <div class="kb-fold-b"><div data-draw="stSex"></div><div data-draw="stDepts"></div><p class="kb-cover bad" data-draw="stDiff"></p>
+          <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1B7VUiyE3mChzvEWVjJtuSGDqE779cU14dSNkO950MNw/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
       <details class="kb-fold" id="hr-pay">
@@ -683,7 +732,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
       </details>
       <details class="kb-fold" id="hr-left">
         <summary><span class="kb-fold-t">Увольнения<small>с начала года</small></span><span class="kb-fold-v"><span data-draw="v" data-source="hrSum" data-field="left" data-row="0" data-fmt="int"></span> чел.</span></summary>
-        <div class="kb-fold-b"><div data-draw="hrLeft" data-source="hrBook"></div>
+        <div class="kb-fold-b"><div data-draw="leftMonths"></div><div data-draw="hrLeft" data-source="hrBook"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/134m-l0FwhX1Chmu_3lIstjArJ8uWZuAjh5RLemjp_5s/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
@@ -733,15 +782,15 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
         <div class="kb-fold-b"><p class="kb-note">Не сделано <span data-draw="v" data-source="tasksSum" data-field="open" data-row="0" data-fmt="int"></span> из <span data-draw="v" data-source="tasksSum" data-field="all" data-row="0" data-fmt="int"></span>.</p><div data-draw="tasksList" data-source="accTasks"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1b9giqORgLgFSvWueXHHU4H_3_jk63j2d0wAwln8-U38/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
-      </details>
+      </details><section class="kb-card"><h2>Другие таблицы и папки</h2><div class="kb-links"><ul><li><a href="https://docs.google.com/spreadsheets/d/1SxCCGhHzgJnVV9-kbq6_rxCAGnVEVgqFZ-de13GLYu8/edit" target="_blank" rel="noopener">Нехватка документов 3310, сервис</a></li><li><a href="https://docs.google.com/spreadsheets/d/1sabFomt078E-orA8_p0gfAN9DPAS27os1qfcuUtIYCg/edit" target="_blank" rel="noopener">Нехватка документов 1210</a></li><li><a href="https://docs.google.com/spreadsheets/d/12YBIoOlpbDJ2jn4rHH_0mxupZx7nFd_hn_lfym6lbsk/edit" target="_blank" rel="noopener">Отчёты 250, 270</a></li><li><a href="https://docs.google.com/spreadsheets/d/14CELQplS0lhUPqs_HvG7ygkeEnfkJrOLmx470KWdF-g/edit" target="_blank" rel="noopener">Займы сотрудников</a></li><li><a href="https://docs.google.com/spreadsheets/d/1qLkd7-WJXajnYrGMqmCPF1-VzS08s2w2wQ8Dcy1VrXA/edit" target="_blank" rel="noopener">Сверка 200</a></li><li><a href="https://docs.google.com/spreadsheets/d/1sPyuC5hQqDcu30dPQpdzFDGb9ySEGZ8UWOLC0z-Jt-c/edit" target="_blank" rel="noopener">Свод поставщиков</a></li><li><a href="https://docs.google.com/spreadsheets/d/1r8MGM5MzNFZ0bio-96RcVRo-bs-zJjrpX7Vbkys28lQ/edit" target="_blank" rel="noopener">Неплательщики НДС</a></li><li><a href="https://drive.google.com/drive/folders/1OrjGYSwFSgPun007As-okPvPv95iLbHM" target="_blank" rel="noopener">Папка «07 Бухгалтерия и налоги»</a></li></ul></div></section>
+      <h2>Архив</h2>
       <details class="kb-fold" id="acc-errors">
         <summary><span class="kb-fold-t">Замечания<small>ошибки в документах</small></span><span class="kb-fold-v"><span data-draw="v" data-source="errSum" data-field="all" data-row="0" data-fmt="int"></span> всего</span></summary>
         <div class="kb-fold-b"><div data-draw="errList" data-source="accErrors"></div>
           <p><a class="kb-btn" href="https://docs.google.com/spreadsheets/d/1GGVRpEgTVfevcO9V9dBj7wWzWwmZO6IKmiuOXId4Z5g/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a></p>
         </div>
       </details>
-      <section class="kb-card"><h2>Другие таблицы и папки</h2><div class="kb-links"><ul><li><a href="https://docs.google.com/spreadsheets/d/1SxCCGhHzgJnVV9-kbq6_rxCAGnVEVgqFZ-de13GLYu8/edit" target="_blank" rel="noopener">Нехватка документов 3310, сервис</a></li><li><a href="https://docs.google.com/spreadsheets/d/1sabFomt078E-orA8_p0gfAN9DPAS27os1qfcuUtIYCg/edit" target="_blank" rel="noopener">Нехватка документов 1210</a></li><li><a href="https://docs.google.com/spreadsheets/d/12YBIoOlpbDJ2jn4rHH_0mxupZx7nFd_hn_lfym6lbsk/edit" target="_blank" rel="noopener">Отчёты 250, 270</a></li><li><a href="https://docs.google.com/spreadsheets/d/14CELQplS0lhUPqs_HvG7ygkeEnfkJrOLmx470KWdF-g/edit" target="_blank" rel="noopener">Займы сотрудников</a></li><li><a href="https://docs.google.com/spreadsheets/d/1qLkd7-WJXajnYrGMqmCPF1-VzS08s2w2wQ8Dcy1VrXA/edit" target="_blank" rel="noopener">Сверка 200</a></li><li><a href="https://docs.google.com/spreadsheets/d/1sPyuC5hQqDcu30dPQpdzFDGb9ySEGZ8UWOLC0z-Jt-c/edit" target="_blank" rel="noopener">Свод поставщиков</a></li><li><a href="https://docs.google.com/spreadsheets/d/1r8MGM5MzNFZ0bio-96RcVRo-bs-zJjrpX7Vbkys28lQ/edit" target="_blank" rel="noopener">Неплательщики НДС</a></li><li><a href="https://drive.google.com/drive/folders/1OrjGYSwFSgPun007As-okPvPv95iLbHM" target="_blank" rel="noopener">Папка «07 Бухгалтерия и налоги»</a></li></ul></div></section>
-    </section>
+      </section>
 
     <section class="kb-view" data-view="aho" hidden>
       <div class="kb-h"><h1>АХО</h1><button type="button" class="kb-btn" data-fold-all>Раскрыть всё</button></div>
@@ -869,7 +918,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   const setGroup = (b, open) => { b.setAttribute('aria-expanded', open); document.getElementById(b.getAttribute('aria-controls')).hidden = !open; };
   const show = () => {
     // Старые адреса «Деньги и займы» и «Оплаты» ведут в общий раздел.
-    const old = {money: 'flow', pay: 'flow'}[location.hash.slice(1)];
+    const old = {money: 'flow', pay: 'flow', pulse: 'overview'}[location.hash.slice(1)];
     if (old) history.replaceState(null, '', '#' + old);
     const want = location.hash.slice(1);
     // Адрес может вести на раздел (#hr) или сразу на блок внутри него (#hr-leave).
@@ -878,7 +927,8 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
     const view = block ? block.closest('[data-view]') : views.find((v) => v.dataset.view === want && can(want)) || views[0];
     const id = view.dataset.view;
     views.forEach((v) => { v.hidden = v !== view; });
-    groups.forEach((b) => { const on = b.dataset.group === id; b.classList.toggle('on', on); if (on) setGroup(b, true); });
+    const at = block ? want : id;
+    groups.forEach((b) => { const on = b.dataset.group === id || !!b.parentElement.querySelector('[data-nav="' + at + '"]'); b.classList.toggle('on', on); setGroup(b, on); });
     links.forEach((a) => {
       if (a.dataset.nav === (block ? want : id)) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({block: 'nearest', inline: 'center'}); }
       else a.removeAttribute('aria-current');
@@ -889,7 +939,10 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   groups.forEach((b) => b.addEventListener('click', () => {
     const open = b.getAttribute('aria-expanded') !== 'true';
     setGroup(b, open);
-    if (open && !b.classList.contains('on')) location.hash = b.dataset.group;
+    if (open && !b.classList.contains('on')) {
+      const first = b.parentElement.querySelector('.kb-sub a:not(.no-access)');
+      location.hash = views.some((v) => v.dataset.view === b.dataset.group) ? b.dataset.group : first ? first.dataset.nav : '';
+    }
   }));
   // Повторное нажатие на тот же пункт меню снова открывает свёрнутый блок.
   links.forEach((a) => a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) show(); }));
@@ -903,14 +956,15 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0;f
   show();
 })();
 </script>
-<script src="access.js?v=10"></script>
-<script src="runtime.js?v=16"></script>
+<script src="access.js?v=11"></script>
+<script src="runtime.js?v=17"></script>
 <script src="links.js?v=2"></script>
 <script src="app.js?v=10"></script>
 <script src="depts.js?v=2"></script>
 <script src="scenes.js?v=3"></script>
 <script src="companies.js?v=3"></script>
 <script src="extra.js?v=1"></script>
-<script src="pulse.js?v=3"></script>
+<script src="picture.js?v=1"></script>
+<script src="pulse.js?v=4"></script>
 </body>
 </html>

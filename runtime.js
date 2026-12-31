@@ -38,6 +38,13 @@
     // Файлы, прикреплённые ссылками в том же листе.
     coDocs: {title: 'Документы компаний', type: 'grid', id: '1tAHSceUh4vvkIW2nJ6tS0Ud-g0qR6mFjpEClS3iWAE8', ranges: ["'Сведения'!B1:AZ80"],
       fields: 'sheets.data.rowData.values(formattedValue,hyperlink,textFormatRuns.format.link.uri,chipRuns.chip.richLinkProperties.uri)'},
+    // Только для владельца: на сервере доступа (Code.gs) этих листов нет.
+    uoMonths: {title: 'Управленка v9, по месяцам', type: 'values', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', range: "'УО 2026'!B1:N900"},
+    co1c: {title: 'Управленка v9, лист «Данные 1С»', type: 'values', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', range: "'Данные 1С'!A1:O2000"},
+    dds: {title: 'ОДДС 2026, лист «ПК 2026»', type: 'values', id: '1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU', range: "'ПК 2026'!A1:R400"},
+    // Даты рождения и оклады из этой таблицы не запрашиваем: только отдел, ФИО и пол.
+    hrStruct: {title: 'Разбивка ОК, лист «Сентябрь»', type: 'batch', id: '1B7VUiyE3mChzvEWVjJtuSGDqE779cU14dSNkO950MNw',
+      ranges: ["'Сентябрь'!B1:B400", "'Сентябрь'!E1:E400", "'Сентябрь'!J1:J400"]},
     // GravIX и режимы контрагентов. Колонку «БИН / ИИН» не запрашиваем.
     gravix: {title: 'Расчёты GravIX', type: 'batch', id: '1Eftp6mCopwpq5tQCWKKgaY9yns9_AypDRmQ-BNT4H8o', ranges: ["'Итог'!A1:J100", "'Долг по договорам'!A1:H300"]},
     regimes: {title: 'Налоговый режим контрагентов', type: 'batch', id: '1pwPgSYi3w1M8eb9ELbz8SUhAym_LgMnKd74uk6BocU4',
