@@ -42,6 +42,12 @@
     uoMonths: {title: 'Управленка v9, по месяцам', type: 'values', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', range: "'УО 2026'!B1:N900"},
     co1c: {title: 'Управленка v9, лист «Данные 1С»', type: 'values', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', range: "'Данные 1С'!A1:O2000"},
     dds: {title: 'ОДДС 2026, лист «ПК 2026»', type: 'values', id: '1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU', range: "'ПК 2026'!A1:R400"},
+    // Расшифровка движения денег: карточка счёта 1000, продажи по покупателям, план оплат отдела закупа.
+    flowPay: {title: 'ОДДС 2026, лист «1000»', type: 'batch', id: '1EhhbnsR9CZD0HP-EMcWY_Yu9B-10htqafcaGLE_HYNU',
+      ranges: ["'1000'!A2:A", "'1000'!D2:D", "'1000'!F2:K", "'1000'!M2:M", "'1000'!O2:O", "'1000'!R2:S"]},
+    flowSold25: {title: 'Консолид УО, лист «Расш дохода»', type: 'values', id: '1SB-h_-AkSyS_gbGJjnohD_GMqVYGAmih7jxFkne_gnU', range: "'Расш дохода'!A1:I6000"},
+    flowSold26: {title: 'Управленка v9, лист «Продажи»', type: 'values', id: '1RWntnKm8NC4jcQEKDZAeXajosJLRZimwf69eDNcXngo', range: "'Продажи'!A1:L4000"},
+    flowPlan: {title: 'Инфо по закупу, лист «План оплат 2026»', type: 'values', id: '1HwTMm1wd0lDKlFyOAteABrnqhxZsV-akmIHBXRxoPl4', range: "'План оплат 2026'!A1:DZ560"},
     // Даты рождения и оклады из этой таблицы не запрашиваем: только отдел, ФИО и пол.
     hrStruct: {title: 'Разбивка ОК, лист «Сентябрь»', type: 'batch', id: '1B7VUiyE3mChzvEWVjJtuSGDqE779cU14dSNkO950MNw',
       ranges: ["'Сентябрь'!B1:B400", "'Сентябрь'!E1:E400", "'Сентябрь'!J1:J400"]},

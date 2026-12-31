@@ -43,16 +43,19 @@
   dash.loader('dds', {fn: ({answer}) => {
     const v = (answer && answer.values) || [], h = (v[0] || []).map((x) => txt(x).toLowerCase()), k = (v[1] || []).map(txt);
     const cols = FULL.map((name) => { const i = h.indexOf(name); if (i < 0) throw new Error('в «ПК 2026» нет месяца «' + name + '»'); return k[i] === 'План' ? i + 1 : i; });
-    const by = new Map();
+    const by = new Map(), arts = [];
     for (const r of v.slice(2)) {
       const kind = txt(r[0]), art = txt(r[1]);
       if (!/^(Поступление|Выбытие)$/.test(kind) || !art || art === 'не учитывается') continue;
       const a = by.get(art) || MON.map(() => 0);
       cols.forEach((c, i) => { a[i] += num(r[c]); }); by.set(art, a);
+      arts.push({kind, group: art, name: txt(r[2]), total: sum(cols.map((c) => num(r[c])))});
     }
     if (!by.size) throw new Error('в «ПК 2026» не нашлись статьи');
-    return [...by].map(([name, months]) => ({name, months, total: sum(months)}));
+    return [...by].map(([name, months]) => ({name, months, total: sum(months), arts: arts.filter((x) => x.group === name)}));
   }});
+  // Те же строки по статьям, без укрупнения: их раскрывает flow.js.
+  dash.calc('ddsArt', {inputs: ['dds'], fn: (d) => d.flatMap((r) => r.arts)});
   dash.loader('hrStruct', {fn: ({answer}) => {
     const [dep, fio, sex] = answer, cell = (a, i) => txt((a[i] || [])[0]);
     const head = fio.findIndex((r) => txt(r[0]) === 'ФИО');
@@ -204,10 +207,8 @@
 
   // ================= Движение денег =================
   const IN = /^(Поступление от покупателей|Кредит|Возврат займов|Депозиты|Продажа ОС|Гарантия)$/;
-  const LABEL = {'Acamar': 'Acamar', 'Кредит': 'Кредиты банка', 'Депозиты': 'Вознаграждение по депозитам', 'Гарантия': 'Возврат гарантий', 'Реализационые расходы': 'Расходы на реализацию', 'Погашение ОД': 'Погашение кредита', 'Погашение % по кредиту': 'Проценты по кредиту', 'Предоставление денег': 'Выдано займов', 'Адм.расходы': 'Административные расходы'};
   const flow = (sign) => ok('dds').map((r) => ({...r, sum: r.total * sign})).filter((r) => IN.test(r.name) === (sign > 0));
   dash.draw('ddsBars', (el) => { if (wait(el, 'dds')) return; const by = (sign) => MON.map((_, i) => sum(flow(sign).map((r) => r.months[i] * sign))); bars(el, by(1), by(-1), ['Пришло', 'Ушло'], '#c98500'); });
-  for (const [name, sign] of [['ddsIn', 1], ['ddsOut', -1]]) hbars(name, 'dds', () => flow(sign).sort((a, b) => b.sum - a.sum).map((r) => ({label: LABEL[r.name] || r.name, amount: r.sum, tone: sign < 0 ? '#c98500' : undefined})));
 
   // ================= Кадры =================
   const people = () => ok('hrStruct')[0].rows;
